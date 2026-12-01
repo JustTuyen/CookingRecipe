@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 from .views import (CategoryViewSet, SubCategoryViewSet,CourseViewSet, ChildSubCategoryViewSet, 
-DishViewSet,GrandChildCategoryViewSet, DirectionViewSet,IngredientViewSet) 
+DishViewSet,GrandChildCategoryViewSet, DirectionViewSet,IngredientViewSet,NutritionFactViewSet) 
 from django.urls import path, include
 
 router = DefaultRouter()
@@ -12,6 +12,7 @@ router.register('grandchildcategory',GrandChildCategoryViewSet, basename='grandc
 router.register('dish',DishViewSet, basename='dish')
 router.register('direction',DirectionViewSet, basename='direction')
 router.register('ingredient', IngredientViewSet, basename='ingredient')
+router.register('nutritionfact', NutritionFactViewSet,basename='nutritionfact')
 
 urlpatterns = [
     path('', include(router.urls)),

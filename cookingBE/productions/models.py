@@ -357,20 +357,20 @@ class Direction(models.Model):
         return f"{self.step_number}:{self.instruction}"
 
 class NutritionFact(models.Model):
-    Calories = models.PositiveIntegerField(blank=True)
-    Fat = models.PositiveIntegerField(blank=True)
-    Carbs = models.PositiveIntegerField(blank=True)
-    Protein = models.PositiveIntegerField(blank=True)
-    Dietary_Fiber= models.PositiveIntegerField(blank=True)
-    Total_Sugars= models.PositiveIntegerField(blank=True)
-    Protein = models.PositiveIntegerField(blank=True)
-    Saturated_Fat= models.PositiveIntegerField(blank=True)
-    Cholesterol = models.PositiveIntegerField(blank=True)
-    Vitamin_C= models.PositiveIntegerField(blank=True)
-    Sodium = models.PositiveIntegerField(blank=True)
-    Calcium = models.PositiveIntegerField(blank=True)
-    Iron = models.PositiveIntegerField(blank=True)
-    Potassium = models.PositiveIntegerField(blank=True)
+    calories = models.PositiveIntegerField(blank=True)
+    fat = models.PositiveIntegerField(blank=True)
+    carbs = models.PositiveIntegerField(blank=True)
+    protein = models.PositiveIntegerField(blank=True)
+    dietary_fiber= models.PositiveIntegerField(blank=True)
+    total_sugars= models.PositiveIntegerField(blank=True)
+    protein = models.PositiveIntegerField(blank=True)
+    saturated_fat= models.PositiveIntegerField(blank=True)
+    cholesterol = models.PositiveIntegerField(blank=True)
+    vitamin_C= models.PositiveIntegerField(blank=True)
+    sodium = models.PositiveIntegerField(blank=True)
+    calcium = models.PositiveIntegerField(blank=True)
+    iron = models.PositiveIntegerField(blank=True)
+    potassium = models.PositiveIntegerField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     dish = models.ForeignKey(
@@ -384,7 +384,7 @@ class NutritionFact(models.Model):
         return f"{self.Calories}:{self.created_at}"
 
 
-#taggings
+#tagging for recommendation systems
 class TaggingDish(models.Model):
     tag = models.ForeignKey(
         Tag,

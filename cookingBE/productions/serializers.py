@@ -3,14 +3,12 @@ from django.db.models import ProtectedError
 from django.db import transaction
 from cores.service import upload_media, delete_cloudinary_asset
 from cores.serializer import MediaSerializer
-from .models import (Category, SubCategory,Course, Dish, Ingredient, DishIngredient, Direction,
+from .models import (Category,NutritionFact, SubCategory,Course, Dish, Ingredient, DishIngredient, Direction,
 ChildSubCategory,GrandChildCategory)
 
 ############
 #nest media for better info secured, load time etc etc
 #add time out for loading g
-
-
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -89,6 +87,7 @@ class GrandChildCategorySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_at', 'updated_at']
 
+#
 class CourseSerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
     class Meta:
@@ -99,6 +98,7 @@ class CourseSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_at', 'updated_at']
 
+#
 class IngredientSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(write_only=True, required=False)
     media_detail = MediaSerializer(source="media", read_only=True)
@@ -139,7 +139,6 @@ class IngredientSerializer(serializers.ModelSerializer):
             instance.media.save(update_fields=['alt_text'])
         return instance
 
-
 class DishIngredientNestedSerializer(serializers.ModelSerializer):
     ingredient_name = serializers.CharField(source="ingredient.name", read_only=True)
     class Meta:
@@ -154,8 +153,7 @@ class DishIngredientNestedSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id',"dish"]
 
-
-
+#
 class DirectionSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(write_only=True, required=False)
     media_detail = MediaSerializer(source="media", read_only=True)
@@ -196,14 +194,27 @@ class DirectionSerializer(serializers.ModelSerializer):
             instance.media.alt_text = alt_text
             instance.media.save(update_fields=['alt_text'])
         return instance
+#
+class NutritionFactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NutritionFact
+        fields = [
+            'id',
+            'calories','fat','carbs','protein','dietary_fiber','total_sugars',
+            'protein','saturated_fat','cholesterol','vitamin_C','sodium',
+            'calcium','iron','potassium','created_at','updated_at',
+            'dish'
+        ]
+        read_only_fields = ['created_at', 'updated_at']
 
-
+#
 class DishSerializer(serializers.ModelSerializer):
     childsubcategory_name = serializers.CharField(source="childsubcategory.name", read_only=True)
     grandsubcategory_name = serializers.CharField(source="grandsubcategory.name", read_only=True)
     status_name = serializers.CharField(source="status.name", read_only=True)
     dish_ingredients = DishIngredientNestedSerializer(many=True, required=False)
     directions = DirectionSerializer(many=True, required=False)
+    nutritionfacts = NutritionFactSerializer(many=True, required=False)
 
     class Meta:
         model = Dish
@@ -217,6 +228,7 @@ class DishSerializer(serializers.ModelSerializer):
             'status','status_name',
             'course',
             "dish_ingredients",
+            'nutritionfacts' 
         ]
         read_only_fields = ['id','created_at', 'updated_at']
 
@@ -248,3 +260,5 @@ class DishSerializer(serializers.ModelSerializer):
                 [DishIngredient(dish=instance, **item) for item in items]
             )
         return instance
+
+

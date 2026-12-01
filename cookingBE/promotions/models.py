@@ -8,7 +8,7 @@ from django.db.models import Q
 
 class Banner(models.Model):
     name = models.CharField(max_length=255, unique=True)
-    description = models.CharField(max_length=2000),
+    #description = models.CharField(max_length=2000, blank=True),
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     display_order = models.PositiveIntegerField(help_text='the order of the banner display')

@@ -1,3 +1,5 @@
+
+import * as React from 'react'
 import Navbar from "../../components/navbar";
 import Footer from "../../components/Footer";
 //
@@ -5,23 +7,153 @@ import DesignServicesOutlinedIcon from '@mui/icons-material/DesignServicesOutlin
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import CancelIcon from '@mui/icons-material/Cancel';
+import FollowTheSignsIcon from '@mui/icons-material/FollowTheSigns';
+import Check from '@mui/icons-material/Check';
+
+
+
 //
-import { Stack, Typography,TextField, Box, Link } from '@mui/material';
+import PropTypes from 'prop-types';
+import { Stack, Typography,TextField, Box, Link, Button } from '@mui/material';
 import Divider from '@mui/material/Divider';
 import Avatar from '@mui/material/Avatar';
+import Stepper from '@mui/material/Stepper';
+import Step from '@mui/material/Step';
+import StepLabel from '@mui/material/StepLabel';
+import IconButton from '@mui/material/IconButton';
+import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector';
+import { styled } from '@mui/material/styles';
 
 
+const QontoConnector  = styled(StepConnector)(({ theme }) => ({
+  [`&.${stepConnectorClasses.alternativeLabel}`]: {
+    top: 10,
+    left: 'calc(-50% + 16px)',
+    right: 'calc(50% + 16px)',
+  },
+  [`&.${stepConnectorClasses.active}`]: {
+    [`& .${stepConnectorClasses.line}`]: {
+      borderColor: '#D4621A',
+    },
+  },
+  [`&.${stepConnectorClasses.completed}`]: {
+    [`& .${stepConnectorClasses.line}`]: {
+      borderColor: '#D4621A',
+    },
+  },
+  [`& .${stepConnectorClasses.line}`]: {
+    borderColor: '#D4621A',
+    borderTopWidth: 3,
+    borderRadius: 1,
+    ...theme.applyStyles('dark', {
+      borderColor: theme.palette.grey[800],
+    }),
+  },
+}));
+
+const QontoStepIconRoot = styled('div')(({ theme }) => ({
+  color: '#D4621A',
+  display: 'flex',
+  height: 22,
+  alignItems: 'center',
+  '& .QontoStepIcon-completedIcon': {
+    color: '#D4621A',
+    zIndex: 1,
+    fontSize: 30,
+  },
+  '& .QontoStepIcon-circle': {
+    width: 8,
+    height: 8,
+    borderRadius: '50%',
+    backgroundColor: 'currentColor',
+  },
+  ...theme.applyStyles('dark', {
+    color: theme.palette.grey[700],
+  }),
+  variants: [
+    {
+      props: ({ ownerState }) => ownerState.active,
+      style: {
+        color: '#D4621A',
+      },
+    },
+  ],
+}));
+
+function QontoStepIcon(props) {
+  const { active, completed, className } = props;
+
+  return (
+    <QontoStepIconRoot ownerState={{ active }} className={className}>
+      {completed ? (
+        <Check className="QontoStepIcon-completedIcon" />
+      ) : (
+        <div className="QontoStepIcon-circle" />
+      )}
+    </QontoStepIconRoot>
+  );
+}
+
+QontoStepIcon.propTypes = {
+  /**
+   * Whether this step is active.
+   * @default false
+   */
+  active: PropTypes.bool,
+  className: PropTypes.string,
+  /**
+   * Mark the step as completed. Is passed to child components.
+   * @default false
+   */
+  completed: PropTypes.bool,
+};
+
+
+//create #1 add general info -> #2 add instruction -> #3 add nutrients
+//when cancel in the middle will show poppup dish status = draft => wont show on menu
+//array[instructions] =! 0 && array[nutrient] =! 0
 
 //create dish function will be in another page, reason: aint no way I will add more 2000+ line to profilePage.
 function CreateDish(){
+
+    const steps = [
+        'Enter Dish general info and indegrients',
+        'Add Dish instructiona',
+        'Add Nutrient Facts',
+    ];
+
+    const emptyIngredient = () => ({
+        id: crypto.randomUUID(), // stable key for React, not sent to the API
+        ingredient: "",
+        quantity: "",
+        unit: "",
+        note: "",
+    });
+
+    const [ingredients, setIngredients] = React.useState([emptyIngredient()]);
+
+    const addIngredient = () =>
+    setIngredients((prev) => [...prev, emptyIngredient()]);
+
+    const removeIngredient = (id) =>
+    setIngredients((prev) => prev.filter((row) => row.id !== id));
+
+    const updateIngredient = (id, field, value) =>
+    setIngredients((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    );
+
+
+
+
     return(
         <>
         <Navbar/>
             <div className="min-h-screen w-full flex justify-center bg-[#FFFF]">
                 <div className="w-full md:w-4/5 flex flex-col gap-2">
-
                     {/* instructions and stuff */}
-                    <section className="flex justify-center p-8">
+                    <section className="flex justify-center p-8 ">
                         <Box
                             sx={{ 
                                 p:4,
@@ -90,7 +222,7 @@ function CreateDish(){
                         <Divider/>
                     </section>
 
-                    <section className="bg-[#FEF3E2] py-4">
+                    <section className="bg-[#FEF3E2] py-4 shadow-sm rounded-md">
 
                         {/* name and desctiption */}
                         <Box sx={{p:2, pb:4}}>
@@ -105,16 +237,24 @@ function CreateDish(){
                             <Stack spacing={4} direction={'column'}>
                                 {/* name */}
                                 <Stack direction={'column'} spacing={1}>
-                                    <Typography variant="h6" gutterBottom>Enter Dish's name:</Typography>
+                                    {/* <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                        <Avatar sx={{ width: 30, height: 30, bgcolor:'#F4AE52' }}>1</Avatar>
+                                        <Typography variant="h6" gutterBottom>
+                                            Enter Dish's name:
+                                        </Typography>
+                                    </Stack> */}
+                                    <Typography variant="h6" gutterBottom>
+                                        Enter Dish's name:
+                                    </Typography>
                                     <input 
-                                    className="p-4 bg-white"
+                                    className="p-4 bg-white shadow-sm rounded-md"
                                     type="text" placeholder="enter a name you want for your dish!"/>
                                 </Stack>
                                 {/* description */}
                                 <Stack direction={'column'} spacing={1}>
                                     <Typography variant="h6" gutterBottom>Enter Dish's Description:</Typography>
                                     <textarea 
-                                    className="p-4 bg-white"
+                                    className="p-4 bg-white shadow-sm rounded-md"
                                     type="text" placeholder="enter a name you want for your description!"/>
                                 </Stack>
 
@@ -124,7 +264,7 @@ function CreateDish(){
                                     {/* category */}
                                     <Stack>
                                         <Typography variant="h6" gutterBottom>Pick a category:</Typography>
-                                        <select className="bg-white p-4">
+                                        <select className="bg-white p-4 shadow-sm rounded-md">
                                             <option>
                                                 Category #1
                                             </option>
@@ -134,7 +274,7 @@ function CreateDish(){
                                     {/* subcategory */}
                                     <Stack>
                                         <Typography variant="h6" gutterBottom>Pick a category:</Typography>
-                                        <select className="bg-white p-4">
+                                        <select className="bg-white p-4 shadow-sm rounded-md">
                                             <option>
                                                 Category #1
                                             </option>
@@ -144,7 +284,7 @@ function CreateDish(){
                                     {/* childsubcategory */}
                                     <Stack>
                                         <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
-                                        <select className="bg-white p-4">
+                                        <select className="bg-white p-4 shadow-sm rounded-md">
                                             <option>
                                                 Category #1
                                             </option>
@@ -154,7 +294,7 @@ function CreateDish(){
                                     {/* grandchildcategory */}
                                     <Stack>
                                         <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
-                                        <select className="bg-white p-4">
+                                        <select className="bg-white p-4 shadow-sm rounded-md">
                                             <option>
                                                 Category #1
                                             </option>
@@ -162,14 +302,83 @@ function CreateDish(){
                                     </Stack>
                                 </div>
 
-                                {/* author */}
-                                <Stack direction={'column'} spacing={1}>
-                                    <Typography variant="h6" gutterBottom>Enter Dish's Author:</Typography>
-                                    <input 
-                                    className="p-4 bg-white"
-                                    type="text" placeholder="enter a name you want for your dish!"/>
-                                </Stack>
+                                {/* timer */}
+                                <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
+                                    {/* cooking time */}
+                                    <Stack direction={'column'} spacing={1}>
+                                        <Typography variant="h6" gutterBottom>Enter prep time:</Typography>
+                                        <input 
+                                        className="p-4 bg-white shadow-sm rounded-md"
+                                        type="text" placeholder="enter dish's prep time"/>
+                                    </Stack>
+                                    {/* cooking time */}
+                                    <Stack direction={'column'} spacing={1}>
+                                        <Typography variant="h6" gutterBottom>Enter cooking time:</Typography>
+                                        <input 
+                                        className="p-4 bg-white shadow-sm rounded-md"
+                                        type="text" placeholder="enter dish's cooking time"/>
+                                    </Stack>
+                                    {/* cooking time */}
+                                    <Stack direction={'column'} spacing={1}>
+                                        <Typography variant="h6" gutterBottom>Total time:</Typography>
+                                        <input 
+                                        className="p-4 bg-white shadow-sm rounded-md" disabled
+                                        type="text" placeholder="enter dish's cooking time"/>
+                                    </Stack>
 
+                                </div>
+                                <Typography variant="body2" gutterBottom sx={{color:'GrayText'}}>(note): total time = prep + cooking</Typography>
+
+
+                                {/* serving */}
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                    {/* difficulty */}
+                                    <Stack direction={'column'} spacing={2}>
+                                        <Typography variant="h6" gutterBottom>Pick difficulty:</Typography>
+                                        <select className="bg-white p-4 shadow-sm rounded-md">
+                                            <option>
+                                                Easy
+                                            </option>
+                                            <option>
+                                                Medium
+                                            </option>
+                                            <option>
+                                                Easy
+                                            </option>
+                                        </select>
+                                    </Stack>
+
+                                    {/* difficulty */}
+                                    <Stack direction={'column'} spacing={2}>
+                                        <Typography variant="h6" gutterBottom>Enter serving:</Typography>
+                                        <input 
+                                        className="p-4 bg-white shadow-sm rounded-md"
+                                        type="text" placeholder="enter dish's prep time"/>
+                                    </Stack>
+                                    {/* yields */}
+                                    <Stack direction={'column'} spacing={2}>
+                                        <Typography variant="h6" gutterBottom>Enter yields:</Typography>
+                                        <input 
+                                        className="p-4 bg-white shadow-sm rounded-md"
+                                        type="text" placeholder="enter dish's prep time"/>
+                                    </Stack>
+                                </div>
+                                
+                                {/* chef note */}
+                                <Stack direction={'column'} spacing={1}>
+                                    {/* <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                        <Avatar sx={{ width: 30, height: 30, bgcolor:'#F4AE52' }}>1</Avatar>
+                                        <Typography variant="h6" gutterBottom>
+                                            Enter Dish's name:
+                                        </Typography>
+                                    </Stack> */}
+                                    <Typography variant="h6" gutterBottom>
+                                        Enter Chef's note:
+                                    </Typography>
+                                    <textarea 
+                                    className="p-4 bg-white shadow-sm rounded-md"
+                                    type="text" placeholder="enter a name you want for your note chef!"/>
+                                </Stack>
 
                             </Stack>
                         </Box>
@@ -179,28 +388,116 @@ function CreateDish(){
                             <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                                 <CategoryOutlinedIcon fontSize="large" color="warning"/>
                                 <Typography variant="h4" sx={{fontWeight:'bold'}}>
-                                    Add Indegriention:
+                                    Add Ingredients:
                                 </Typography>
                             </Stack>
                             <Divider sx={{mb:2}}/>
-                            <Stack spacing={2}>
-                                <Stack direction={'column'} spacing={1}>
-                                    <Typography variant="h6" gutterBottom>Pick an Dish's name:</Typography>
-                                    <input 
-                                    className="p-4 bg-white"
-                                    type="text" placeholder="enter a name you want for your dish!"/>
+
+                            {/* add info box */}
+                            <Stack direction="column" spacing={4}>
+                                {ingredients.map((row, index) => (
+                                <Stack key={row.id} direction="column" spacing={2}>
+                                    <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                                        <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                                            Ingredient #{index + 1}
+                                        </Typography>
+                                        {ingredients.length > 1 && (
+                                            <IconButton size="large" color='error' onClick={() => removeIngredient(row.id)}>
+                                                <CancelIcon/>
+                                            </IconButton>
+                                        )}
+                                    </Stack>
+
+                                    <Stack direction="column" spacing={1}>
+                                        <Typography variant="h6" gutterBottom>Pick Ingredients:</Typography>
+                                        <select
+                                            className="bg-white p-4 shadow-sm rounded-md"
+                                            value={row.ingredient}
+                                            onChange={(e) => updateIngredient(row.id, "ingredient", e.target.value)}
+                                        >
+                                            <option value="">Select an ingredient</option>
+
+                                            <option value="5">Chicken</option>
+                                            <option value="8">Carrot</option>
+                                        </select>
+                                    </Stack>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <Stack direction="column" spacing={1}>
+                                            <Typography variant="h6" gutterBottom>Ingredient's quantity:</Typography>
+                                            <input
+                                            className="p-4 bg-white shadow-sm rounded-md"
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            placeholder="Ingredient quantity!"
+                                            value={row.quantity}
+                                            onChange={(e) => updateIngredient(row.id, "quantity", e.target.value)}
+                                            />
+                                        </Stack>
+                                        <Stack direction="column" spacing={1}>
+                                            <Typography variant="h6" gutterBottom>Ingredient's unit:</Typography>
+                                            <input
+                                            className="p-4 bg-white shadow-sm rounded-md"
+                                            type="text"
+                                            placeholder="g, kg, ml, l, tbsp, tsp, cup, etc."
+                                            value={row.unit}
+                                            onChange={(e) => updateIngredient(row.id, "unit", e.target.value)}
+                                            />
+                                        </Stack>
+                                    </div>
+
+                                    <Stack direction="column" spacing={1}>
+                                        <Typography variant="h6" gutterBottom>Note (optional):</Typography>
+                                        <textarea
+                                            className="p-4 bg-white shadow-sm rounded-md
+                                            "
+                                            placeholder="Add a note, chef!"
+                                            value={row.note}
+                                            onChange={(e) => updateIngredient(row.id, "note", e.target.value)}
+                                        />
+                                    </Stack>
+
                                 </Stack>
-                                <Stack direction={'column'} spacing={1}>
-                                    <Typography variant="h6" gutterBottom>Enter Dish's Description:</Typography>
-                                    <textarea 
-                                    className="p-4 bg-white"
-                                    type="text" placeholder="enter a name you want for your description!"/>
-                                </Stack>
+                                ))} 
+
+                                <Box sx={{display:'flex', justifyContent:'flex-end'}}>
+                                    <Button variant="outlined" 
+                                    size='small'
+                                    color='warning'
+                                    endIcon={<ExpandMoreOutlinedIcon/>}
+                                    onClick={addIngredient}>
+                                        Add more Ingredients
+                                    </Button>
+                                </Box>
                             </Stack>
                         </Box>
-
                     </section>
-
+                    <Box sx={{p:4}}>
+                        <Stack direction={'column'} spacing={3}>
+                            <Box>
+                                <Stepper alternativeLabel activeStep={1} connector={<QontoConnector  />}>
+                                    {steps.map((label) => (
+                                    <Step key={label}>
+                                        <StepLabel slots={{ stepIcon: QontoStepIcon }}>{label}</StepLabel>
+                                    </Step>
+                                    ))}
+                                </Stepper>
+                            </Box>
+                            <Stack direction={'row'} spacing={2} sx={{justifyContent:'center'}}>
+                                <Button size='large' 
+                                color='error'
+                                variant='contained' endIcon={<CancelIcon/>}>
+                                    Reset
+                                </Button>
+                                <Button size='large' 
+                                color='warning'
+                                variant='contained' endIcon={<FollowTheSignsIcon/>}>
+                                    Add Direction
+                                </Button>
+                            </Stack>       
+                        </Stack>
+                    </Box>
                 </div>
             </div>
         <Footer/>
