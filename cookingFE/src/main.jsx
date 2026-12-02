@@ -16,7 +16,10 @@ import Profile from './views/profile/profilepage.jsx'
 import Login from './views/loginpage.jsx'
 import Register from './views/registerpage.jsx'
 import CreateDish from './views/profile/createdishpage.jsx'
+import Instruction from './views/profile/instructionpage.jsx'
+import NutrientFact from './views/profile/nutrientpage.jsx'
 
+//
 const router = createBrowserRouter([
   {path:'/',element:<Home/>},
   {path:'*',element:<NotFound/>},
@@ -32,6 +35,8 @@ const router = createBrowserRouter([
   //
   {path:'/profile',element:<Profile/>},
   {path:'/creation',element:<CreateDish/>},
+  {path:'/creation/instruction',element:<Instruction/>},
+  {path:'/creation/nutrient',element:<NutrientFact/>},
 ])
 
 

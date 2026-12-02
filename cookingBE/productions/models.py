@@ -360,7 +360,6 @@ class NutritionFact(models.Model):
     calories = models.PositiveIntegerField(blank=True)
     fat = models.PositiveIntegerField(blank=True)
     carbs = models.PositiveIntegerField(blank=True)
-    protein = models.PositiveIntegerField(blank=True)
     dietary_fiber= models.PositiveIntegerField(blank=True)
     total_sugars= models.PositiveIntegerField(blank=True)
     protein = models.PositiveIntegerField(blank=True)

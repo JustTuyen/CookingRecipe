@@ -121,6 +121,7 @@ function CreateDish(){
         'Enter Dish general info and indegrients',
         'Add Dish instructiona',
         'Add Nutrient Facts',
+        'post and waits for verify!'
     ];
 
     const emptyIngredient = () => ({
