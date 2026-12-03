@@ -19,9 +19,11 @@ import CreateDish from './views/create_dish/createdishpage.jsx'
 import Instruction from './views/create_dish/instructionpage.jsx'
 import NutrientFact from './views/create_dish/nutrientpage.jsx'
 import DishMedia from './views/create_dish/dishmedia.jsx'
+import DraftDish from './views/create_dish/craftdishpage.jsx'
 
 //
 const router = createBrowserRouter([
+  //
   {path:'/',element:<Home/>},
   {path:'*',element:<NotFound/>},
   {path:'/search',element:<Search/>},
@@ -30,6 +32,8 @@ const router = createBrowserRouter([
   {path:'/childcategory',element:<ChildCategory/>},
   {path:'/grandchildcategory',element:<GrandChildCategory/>},
   {path:'/dish',element:<DishDetail/>},
+  {path:'/dish/media',element:<DishMedia/>},
+
   //
   {path:'/login',element:<Login/>},
   {path:'/register',element:<Register/>},
@@ -38,7 +42,7 @@ const router = createBrowserRouter([
   {path:'/creation',element:<CreateDish/>},
   {path:'/creation/instruction',element:<Instruction/>},
   {path:'/creation/nutrient',element:<NutrientFact/>},
-  {path:'/dish/media',element:<DishMedia/>},
+  {path:'/creation/draft',element:<DraftDish/>},
 ])
 
 

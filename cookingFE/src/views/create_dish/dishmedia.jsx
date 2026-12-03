@@ -1,7 +1,6 @@
 import Dish from '../../assets/dish01.webp'
 //
 import * as React from 'react'
-import Navbar from "../../components/navbar";
 import Footer from "../../components/Footer";
 
 //
@@ -10,7 +9,8 @@ import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import LocalDiningIcon from '@mui/icons-material/LocalDining';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
+import StarIcon from '@mui/icons-material/Star';
 //
 import { Stack, Typography, Box, Rating, Button,IconButton } from '@mui/material';
 import Divider from '@mui/material/Divider';
@@ -20,6 +20,8 @@ import CardMedia from '@mui/material/CardMedia';
 import Pagination from '@mui/material/Pagination';
 import Avatar from '@mui/material/Avatar';
 import Chip from '@mui/material/Chip';
+import Modal from '@mui/material/Modal';
+import TextareaAutosize from '@mui/material/TextareaAutosize';
 
 //
 const labels = {
@@ -34,9 +36,26 @@ const labels = {
     4.5: 'Excellent',
     5: 'Excellent+',
 };
-        
+
+const style = {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    width: 600,
+    borderRadius:'16px',
+    bgcolor: 'background.paper',
+    border: '2px solid #D4621A',
+    boxShadow: 24,
+    p: 4,
+};
+
 function DishMedia(){
     const value = 3.5;
+
+    const [open, setOpen] = React.useState(false);
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
 
     return(
         
@@ -54,6 +73,7 @@ function DishMedia(){
                     Back to view
                 </Button>
                 <Button 
+                onClick={handleOpen}
                 variant='outlined'
                 sx={{
                         border: '1px solid #FFFF',
@@ -63,6 +83,176 @@ function DishMedia(){
                     }} startIcon={<CameraAltIcon/>}>
                     Add your review!
                 </Button>
+                <Modal
+                open={open}
+                onClose={handleClose}
+                aria-labelledby="modal-modal-title"
+                aria-describedby="modal-modal-description"
+                >
+                    <Box sx={style}>
+                        {/* general review stats */}
+                        <Stack direction={'column'} spacing={1} sx={{alignItems:'center', p:2}}>
+                            <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
+                                Mom’s Pineapple Lokshen Kugel
+                            </Typography>
+                            <Stack direction={'column'} spacing={1} sx={{textAlign:'center'}}>
+                                <Rating
+                                    name="text-feedback"
+                                    value={value}
+                                    readOnly
+                                    size='large'
+                                    precision={0.5}
+                                    emptyIcon={<StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />}
+                                    />
+                                <Typography variant='body2'>({labels[value]} out of 10)</Typography>
+                            </Stack>
+                            <Box sx={{width:'auto'}}>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={5} 
+                                    readOnly/>
+                                    <progress
+                                        value="32"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        7
+                                    </Typography>
+                                </Stack>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={4} 
+                                    readOnly/>
+                                    <progress
+                                        value="0"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        0
+                                    </Typography>
+                                </Stack>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={3} 
+                                    readOnly/>
+                                    <progress
+                                        value="0"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        0
+                                    </Typography>
+                                </Stack>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={2} 
+                                    readOnly/>
+                                    <progress
+                                        value="0"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        0
+                                    </Typography>
+                                </Stack>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={1} 
+                                    readOnly/>
+                                    <progress
+                                        value="0"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        0
+                                    </Typography>
+                                </Stack>
+                                <Stack spacing={2} direction="row" sx={{ alignItems: 'center'}}> 
+                                    <Rating
+                                    size='small'
+                                    name="text-feedback"
+                                    defaultValue={0} 
+                                    readOnly/>
+                                    <progress
+                                        value="0"
+                                        max="100"
+                                        className="custom-progress"
+                                    />
+                                    <Typography variant="body2" sx={{color:'black'}}>
+                                        0
+                                    </Typography>
+                                </Stack>
+                            
+
+
+                            </Box>
+
+                        </Stack>
+                        <Divider variant='middle'/>
+
+                        {/* write ur review form */}
+                        <Stack direction={'column'} spacing={1} sx={{p:2}}>
+                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                <RateReviewOutlinedIcon fontSize='medium'/>
+                                <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
+                                    Write a review
+                                </Typography>
+                            </Stack>
+                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                <Typography variant='body1'  sx={{fontWeight:'bold'}}>Rating:</Typography>
+                                <Rating name="half-rating" defaultValue={2.5} precision={0.5} />
+                            </Stack>
+                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                <Typography variant='body1'  sx={{fontWeight:'bold'}}>Media:</Typography>
+                                <input type="file" accept="image/png, image/jpeg"
+                                className='border border-[#D4621A] rounded-lg p-1'/>
+                            </Stack>
+                            <Stack direction={'column'} spacing={1}>
+                                <Typography variant='body1' sx={{fontWeight:'bold'}}>My Review:</Typography>
+                                <TextareaAutosize
+                                    aria-label="minimum height"
+                                    minRows={3}
+                                    placeholder="Minimum 3 rows"
+                                    style={{ width: '100%', border:'1px solid #D4621A', borderRadius:'8px',padding: '8px' }}
+                                />
+                            </Stack>
+                            <Stack direction={'row'} sx={{
+                                display: 'flex' ,
+                                alignItems: 'center',
+                                justifyContent: { md: 'space-between' },
+                            }}>
+                                <Button variant='outlined' 
+                                size='large'
+                                color='warning'
+                                sx={{m:1}}>
+                                    Cancel Review
+                                </Button>
+                                <Button variant='contained' 
+                                size='large'
+                                color='warning'
+                                sx={{m:1}}>
+                                    Submit Review
+                                </Button>
+                            </Stack>
+
+                        </Stack>
+                    </Box>
+                </Modal>
             </Stack>
         </div>
         <div className="min-h-screen w-full flex justify-center bg-[#FFFF]">
@@ -150,6 +340,7 @@ function DishMedia(){
                 </Box>
             </div>
         </div>
+        
         <Footer/>
         </>
     )

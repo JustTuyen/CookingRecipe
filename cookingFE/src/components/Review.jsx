@@ -183,9 +183,14 @@ function Review(){
                                 Write a review
                             </Typography>
                         </Stack>
-                        <Stack direction={'row'} spacing={1}>
+                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                             <Typography variant='body1'  sx={{fontWeight:'bold'}}>Rating:</Typography>
                             <Rating name="half-rating" defaultValue={2.5} precision={0.5} />
+                        </Stack>
+                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                            <Typography variant='body1'  sx={{fontWeight:'bold'}}>Media:</Typography>
+                            <input type="file" accept="image/png, image/jpeg"
+                            className='border border-[#D4621A] rounded-lg p-1'/>
                         </Stack>
                         <Stack direction={'column'} spacing={1}>
                             <Typography variant='body1' sx={{fontWeight:'bold'}}>My Review:</Typography>
@@ -195,6 +200,24 @@ function Review(){
                                 placeholder="Minimum 3 rows"
                                 style={{ width: '100%', border:'1px solid #D4621A', borderRadius:'8px',padding: '8px' }}
                             />
+                        </Stack>
+                        <Stack direction={'row'} sx={{
+                            display: 'flex' ,
+                            alignItems: 'center',
+                            justifyContent: { md: 'space-between' },
+                        }}>
+                            <Button variant='outlined' 
+                            size='large'
+                            color='warning'
+                            sx={{m:1}}>
+                                Cancel Review
+                            </Button>
+                            <Button variant='contained' 
+                            size='large'
+                            color='warning'
+                            sx={{m:1}}>
+                                Submit Review
+                            </Button>
                         </Stack>
 
                     </Stack>

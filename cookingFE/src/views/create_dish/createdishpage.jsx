@@ -15,7 +15,7 @@ import Check from '@mui/icons-material/Check';
 
 //
 import PropTypes from 'prop-types';
-import { Stack, Typography,TextField, Box, Link, Button } from '@mui/material';
+import { Stack, Typography, Box, Link, Button } from '@mui/material';
 import Divider from '@mui/material/Divider';
 import Avatar from '@mui/material/Avatar';
 import Stepper from '@mui/material/Stepper';
@@ -53,7 +53,7 @@ const QontoConnector  = styled(StepConnector)(({ theme }) => ({
 }));
 
 const QontoStepIconRoot = styled('div')(({ theme }) => ({
-  color: '#D4621A',
+  color: '#eaeaf0',
   display: 'flex',
   height: 22,
   alignItems: 'center',
@@ -399,11 +399,12 @@ function CreateDish(){
                                 {ingredients.map((row, index) => (
                                 <Stack key={row.id} direction="column" spacing={2}>
                                     <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                                        <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                                        <Typography variant="h6" sx={{ fontWeight: "bold" }}>
                                             Ingredient #{index + 1}
                                         </Typography>
                                         {ingredients.length > 1 && (
-                                            <IconButton size="large" color='error' onClick={() => removeIngredient(row.id)}>
+                                            <IconButton size="small"
+                                            color='error' onClick={() => removeIngredient(row.id)}>
                                                 <CancelIcon/>
                                             </IconButton>
                                         )}
@@ -458,7 +459,7 @@ function CreateDish(){
                                             onChange={(e) => updateIngredient(row.id, "note", e.target.value)}
                                         />
                                     </Stack>
-
+                                    <Divider />
                                 </Stack>
                                 ))} 
 
@@ -485,16 +486,23 @@ function CreateDish(){
                                     ))}
                                 </Stepper>
                             </Box>
-                            <Stack direction={'row'} spacing={2} sx={{justifyContent:'center'}}>
+                            <Stack direction={'row'} spacing={2} 
+                            sx={{ 
+                                alignItems: { xs: 'initial', md: 'center' },
+                                justifyContent: { xs: 'initial', md: 'space-between' },
+                                gap: 2,
+                            }}>
                                 <Button size='large' 
                                 color='error'
-                                variant='contained' endIcon={<CancelIcon/>}>
-                                    Reset
+                                sx={{width:{ xs: '30%', md: '40%' }, p:2}}
+                                variant='outlined' endIcon={<CancelIcon/>}>
+                                    Never mind
                                 </Button>
-                                <Button size='large' 
+                                <Button
                                 color='warning'
+                                sx={{width:{ xs: '70%', md: '60%' }, p:2}}
                                 variant='contained' endIcon={<FollowTheSignsIcon/>}>
-                                    Add Direction
+                                    Post Dish
                                 </Button>
                             </Stack>       
                         </Stack>

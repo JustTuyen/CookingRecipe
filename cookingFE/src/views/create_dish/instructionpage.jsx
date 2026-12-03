@@ -5,7 +5,6 @@ import Footer from "../../components/Footer";
 
 //
 import DesignServicesOutlinedIcon from '@mui/icons-material/DesignServicesOutlined';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import CancelIcon from '@mui/icons-material/Cancel';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import Check from '@mui/icons-material/Check';
@@ -58,7 +57,7 @@ const QontoConnector  = styled(StepConnector)(({ theme }) => ({
 }));
 
 const QontoStepIconRoot = styled('div')(({ theme }) => ({
-  color: '#D4621A',
+  color: '#eaeaf0',
   display: 'flex',
   height: 22,
   alignItems: 'center',
@@ -288,16 +287,23 @@ function Instruction(){
                             ))}
                             </Stepper>
                         </Box>
-                        <Stack direction={'row'} spacing={2} sx={{justifyContent:'center'}}>
+                        <Stack direction={'row'} spacing={2} 
+                        sx={{ 
+                            alignItems: { xs: 'initial', md: 'center' },
+                            justifyContent: { xs: 'initial', md: 'space-between' },
+                            gap: 2,
+                        }}>
                             <Button size='large' 
                             color='error'
-                            variant='contained' endIcon={<CancelIcon/>}>
-                                Reset
+                            sx={{width:{ xs: '30%', md: '40%' }, p:2}}
+                            variant='outlined' endIcon={<CancelIcon/>}>
+                                Never mind
                             </Button>
-                            <Button size='large' 
+                            <Button
                             color='warning'
+                            sx={{width:{ xs: '70%', md: '60%' }, p:2}}
                             variant='contained' endIcon={<FollowTheSignsIcon/>}>
-                                Add Direction
+                                Post Dish
                             </Button>
                         </Stack>       
                     </Stack>

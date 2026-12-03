@@ -203,9 +203,9 @@ function DishDetail(){
                         {/* timer and servings */}
                         <Box 
                             sx={{
-                                width: '100%',p:2}}>
+                                width: '100%'}}>
                         
-                            <div className="border border-[#D4621A] rounded-lg">
+                            <div className="border border-[#D4621A] rounded-lg p-2">
                             {/* timer */}
                                 <Divider textAlign="left">
                                     <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
@@ -456,11 +456,14 @@ function DishDetail(){
                         sx={{
                             backgroundColor:'#D4621A',
                             width: '100%',
-                            p:8,
+                            height:'50vh',
+                            alignContent:'center',
+                            justifyContent:'center',
                             my:4,
                             borderRadius: '16px',
                             boxShadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
-                            textAlign:'center',color:'white'
+                            textAlign:'center',
+                            color:'white'
                         }}
                         >
                             <Typography variant='h5' sx={{fontWeight:"bold"}} color='inherit'>Did you make this recipe? ^^</Typography>

@@ -5,9 +5,7 @@ import Footer from "../../components/Footer";
 
 //
 import DesignServicesOutlinedIcon from '@mui/icons-material/DesignServicesOutlined';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import CancelIcon from '@mui/icons-material/Cancel';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import Check from '@mui/icons-material/Check';
 import FollowTheSignsIcon from '@mui/icons-material/FollowTheSigns';
 import SpaIcon from '@mui/icons-material/Spa';
@@ -19,7 +17,6 @@ import Avatar from '@mui/material/Avatar';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
-import IconButton from '@mui/material/IconButton';
 import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector';
 import { styled } from '@mui/material/styles';
 
@@ -58,7 +55,7 @@ const QontoConnector  = styled(StepConnector)(({ theme }) => ({
 }));
 
 const QontoStepIconRoot = styled('div')(({ theme }) => ({
-  color: '#D4621A',
+  color: '#eaeaf0',
   display: 'flex',
   height: 22,
   alignItems: 'center',
@@ -193,7 +190,7 @@ function NutrientFact(){
                     </Box>
                     <Divider/>
                 </section>
-                {/* instructions*/}
+                {/* nutrients*/}
                 <section className="bg-[#FEF3E2] py-4 shadow-sm rounded-md">
                     <Box sx={{p:2, pb:4}}>
                         <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
@@ -308,7 +305,7 @@ function NutrientFact(){
                             <Button size='large' 
                             color='warning'
                             variant='contained' endIcon={<FollowTheSignsIcon/>}>
-                                Add Direction
+                                Check draft
                             </Button>
                         </Stack>       
                     </Stack>
