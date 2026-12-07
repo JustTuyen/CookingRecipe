@@ -17,7 +17,7 @@ react vite:
 + npm install @mui/material @emotion/react @emotion/styled
 + npm install @mui/icons-material
 + npm install react-slick --save
-+ npm install react-quill --legacy-peer-deps
++ npm install react-quill-new
 
 color theme:
 https://colorhunt.co/palette/fef3e2f4ae52d4621a2a1a0e

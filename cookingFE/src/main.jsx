@@ -21,6 +21,10 @@ import NutrientFact from './views/create_dish/nutrientpage.jsx'
 import DishMedia from './views/create_dish/dishmedia.jsx'
 import DraftDish from './views/create_dish/craftdishpage.jsx'
 
+//admin
+import PostManager from './views/admin/post/postpage.jsx'
+import DashBoard from './views/admin/dashboardpage.jsx'
+
 //
 const router = createBrowserRouter([
   //
@@ -43,6 +47,12 @@ const router = createBrowserRouter([
   {path:'/creation/instruction',element:<Instruction/>},
   {path:'/creation/nutrient',element:<NutrientFact/>},
   {path:'/creation/draft',element:<DraftDish/>},
+  
+
+  //admin
+  {path:'/post', element:<PostManager/>},
+  {path:'/dashboard', element:<DashBoard/>}
+
 ])
 
 
