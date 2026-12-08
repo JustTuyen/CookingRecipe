@@ -1,43 +1,90 @@
 from django.shortcuts import render
 from rest_framework import viewsets, permissions
 from .models import Category, SubCategory,Course, ChildSubCategory, Dish,GrandChildCategory, Ingredient, Direction
-from .serializers import (CategorySerializer, SubCategorySerializer, IngredientSerializer, DirectionSerializer,
-DishSerializer,CourseSerializer, ChildSubCategorySerializer,GrandChildCategorySerializer, NutritionFactSerializer)
+from .serializers import (CategorySerializer, SubCategorySerializer, IngredientSerializer, DirectionSerializer,CategorySimplifiedSerializer,
+                          PageCategorySerializers,PageSubCategorySerializers
+                          ,PageChildCategorySerializers,PageGrandChildCategorySerializers,
+DishSerializer,CourseSerializer, ChildSubCategorySerializer,DetailDishSerializer, NutritionFactSerializer)
+#user
+from users.models import User
 
-# Create your views here.
-#categories
+#role base permission
+class IsAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and (u.is_staff or u.role == User.Role.Admin)
+    
+class IsModeratorOrAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and (
+            u.is_staff or u.role in [User.Role.ADMIN, User.Role.MODERATOR]
+        )
+    
+class IsUserOrAdmin(permissions.BasePermission):
+    def has_permission(self, request, view, obj):
+        u = request.user
+        return obj.user == u or u.is_staff or u.role in [User.Role.ADMIN, User.Role.MODERATOR]
+
+
+#categories page
 class CategoryViewSet(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializer
+    queryset = Category.objects.all().prefetch_related(
+        'subcategories',
+    )
+    serializer_class = PageCategorySerializers
+    permission_classes = [permissions.AllowAny]   
+
+
+
+#sub categories page
+class SubCategoryViewSet(viewsets.ModelViewSet):
+    queryset = SubCategory.objects.all().prefetch_related(
+        'childsubcategories',
+    )
+    serializer_class = PageSubCategorySerializers
     permission_classes = [permissions.AllowAny]
 
-class SubCategoryViewSet(viewsets.ModelViewSet):
-    queryset = SubCategory.objects.all()
-    serializer_class = SubCategorySerializer
-    permission_classes = [permissions.AllowAny]
+
+
+#child of categories page
+
 
 class ChildSubCategoryViewSet(viewsets.ModelViewSet):
-    queryset = ChildSubCategory.objects.all()
-    serializer_class = ChildSubCategorySerializer
+    queryset = ChildSubCategory.objects.all().prefetch_related(
+        'grandchildcategories','dishes',
+    )
+    serializer_class = PageChildCategorySerializers
     permission_classes = [permissions.AllowAny]
 
+#grand child of sub categories page
+
 class GrandChildCategoryViewSet(viewsets.ModelViewSet):
-    queryset = GrandChildCategory.objects.all()
-    serializer_class = GrandChildCategorySerializer
+    queryset = GrandChildCategory.objects.all().prefetch_related(
+        'dishes',
+    )
+    serializer_class = PageGrandChildCategorySerializers
     permission_classes = [permissions.AllowAny]
+
+
 
 # Course
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [permissions.AllowAny]
+
+
 # Dish
 class DishViewSet(viewsets.ModelViewSet):
-    queryset = Dish.objects.select_related("status", "course").prefetch_related(
-        "dish_ingredients__ingredient"
+    queryset = Dish.objects.all().prefetch_related(
+        "dish_ingredients",'nutritionFacts'
     )
-    serializer_class = DishSerializer
+    serializer_class = DetailDishSerializer
     permission_classes = [permissions.AllowAny]
+
+
+
 
 #IngredientViewSet
 class IngredientViewSet(viewsets.ModelViewSet):

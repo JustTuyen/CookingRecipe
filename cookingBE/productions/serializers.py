@@ -13,6 +13,7 @@ ChildSubCategory,GrandChildCategory)
 
 class CategorySerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
+    
     class Meta:
         model = Category
         fields = [
@@ -84,17 +85,6 @@ class GrandChildCategorySerializer(serializers.ModelSerializer):
             'id', 'name', 'description', 'created_at', 'updated_at',
             'status','status_name',
             'childSubCategory','childSubCategory_name',
-        ]
-        read_only_fields = ['created_at', 'updated_at']
-
-#
-class CourseSerializer(serializers.ModelSerializer):
-    status_name = serializers.CharField(source="status.name", read_only=True)
-    class Meta:
-        model = Course
-        fields = [
-            'id', 'name', 'description', 'created_at', 'updated_at',
-            'status','status_name',
         ]
         read_only_fields = ['created_at', 'updated_at']
 
@@ -262,3 +252,217 @@ class DishSerializer(serializers.ModelSerializer):
         return instance
 
 
+class CourseSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Course
+        fields = [
+            'id', 'name', 'description', 'created_at', 'updated_at',
+            'status','status_name',
+        ]
+        read_only_fields = ['created_at', 'updated_at']
+
+#########################################################################################################3
+#Simplified version for fetching data DISHES
+#1 Ingredient
+class DetailDishIngredientSerializer(serializers.ModelSerializer):
+    ingredient_name = serializers.CharField(source="ingredient.name", read_only=True)
+    class Meta:
+        model = DishIngredient
+        fields = [
+            "id",
+            "ingredient_name",
+            "quantity",
+            "unit",
+            "note",
+        ]
+        read_only_fields = ['id']
+
+#2 instructions
+class DetailDirectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Direction
+        fields = [
+            'id','step_number','duration','instruction',
+        ]
+
+        read_only_fields = ['id']
+
+#3 nutrient
+class DetailNutrientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NutritionFact
+        fields = [
+            'id',
+            'calories','fat','carbs','protein','dietary_fiber','total_sugars',
+            'protein','saturated_fat','cholesterol','vitamin_C','sodium',
+            'calcium','iron','potassium',
+        ]
+        read_only_fields = ['id']
+
+#4 DISH
+class DetailDishSerializer(serializers.ModelSerializer):
+    childsubcategory_name = serializers.CharField(source="childsubcategory.name", read_only=True)
+    grandsubcategory_name = serializers.CharField(source="grandsubcategory.name", read_only=True)
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    dish_ingredients = DetailDishIngredientSerializer(many=True, required=False)
+    directions = DetailDirectionSerializer(many=True, required=False)
+    nutritionFacts = DetailNutrientSerializer(many=True, required=False)
+    # fullname = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Dish
+        fields = [
+            'id','name','description','created_at','updated_at',
+            # 'fullname',
+            'directions',
+            'cooking_time','prep_time','total_time','serving','yields','difficulty',
+            'childsubcategory_name',
+            'grandsubcategory_name',
+            'status_name',
+            "dish_ingredients",
+            'nutritionFacts' 
+        ]
+        read_only_fields = ['id','created_at', 'updated_at']
+    # def get_fullname(self, obj):
+    #     return f"{obj.user.first_name} {obj.user.last_name}".strip()
+
+#########################################################################################################3
+#Simplified version for fetching data
+
+#1 for navbar navigation category
+class NavSubCatSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name',
+            'status_name'
+        ]
+        read_only_fields = ['id']
+
+#2 for navbar navigation popped up subcategories
+class NavCatSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    subcategories = NavSubCatSerializer(many=True, read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name',
+            'status_name'
+        ]
+        read_only_fields = ['id']
+
+#deleted later for cat Serializer
+class CategorySimplifiedSerializer(serializers.ModelSerializer):
+    subcategories = NavSubCatSerializer(many=True, read_only=True)
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name', 'subcategories',
+            'status_name'
+        ]
+        read_only_fields = ['id']
+
+#########################################################################################################
+#structures
+#1 listing for category is for listing name only
+#2 card is for dish to get limited data only
+#3 page is for category page including lower level cat's name and dish cards.
+#########################################################################################################3
+#CATEGORY PAGES
+#0 dish cards
+class ListingDishCardSerializers(serializers.ModelSerializer):
+    childsubcategory_name = serializers.CharField(source="childsubcategory.name", read_only=True)
+    grandsubcategory_name = serializers.CharField(source="grandsubcategory.name", read_only=True)
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Dish
+        fields = [
+            'id','name','status_name',
+            'childsubcategory_name',
+            'grandsubcategory_name',
+        ]
+        read_only_fields = ['id']
+
+#1 in subcategory page -> show child categories
+class ListingChildCatSerializers(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name',
+            'status_name'
+        ]
+        read_only_fields = ['id']
+
+#2 in child category page -> show grandchild categories
+class ListingGrandChildCatSerializers(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name',
+            'status_name',
+        ]
+        read_only_fields = ['id']
+
+#3 in Category -> show subcategory
+class ListingSubCategorySerializers(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name',
+            'status_name',
+        ]
+        read_only_fields = ['id']
+
+#3 in child category page -> show grandchild categories
+class PageChildCategorySerializers(serializers.ModelSerializer):
+    grandchildcategories = ListingGrandChildCatSerializers(many=True, read_only=True)
+    dishes = ListingDishCardSerializers(many=True, read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name','description',
+            'grandchildcategories',
+            'dishes'
+        ]
+        read_only_fields = ['id']
+
+#4 in grandchild category page
+class PageGrandChildCategorySerializers(serializers.ModelSerializer):
+    dishes = ListingDishCardSerializers(many=True, read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name','description',
+            'dishes'
+        ]
+        read_only_fields = ['id']
+
+#5 in category page -> show sub categories
+class PageSubCategorySerializers(serializers.ModelSerializer):
+    dishes = ListingDishCardSerializers(many=True, read_only=True)
+    childsubcategories = ListingChildCatSerializers(many=True, read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name','description',
+            'childsubcategories',
+            'dishes'
+        ]
+        read_only_fields = ['id']
+
+#6 category
+class PageCategorySerializers(serializers.ModelSerializer):
+    subcategories = ListingSubCategorySerializers(many=True, read_only=True)
+    class Meta:
+        model = Category
+        fields = [
+            'id', 'name','description',
+            'subcategories',
+        ]
+    read_only_fields = ['id']

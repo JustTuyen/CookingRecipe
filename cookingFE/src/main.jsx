@@ -15,12 +15,14 @@ import SubCategory from './views/categoriea/subcategorypage.jsx'
 import Profile from './views/profile/profilepage.jsx'
 import Login from './views/loginpage.jsx'
 import Register from './views/registerpage.jsx'
+//
 import CreateDish from './views/create_dish/createdishpage.jsx'
 import Instruction from './views/create_dish/instructionpage.jsx'
 import NutrientFact from './views/create_dish/nutrientpage.jsx'
 import DishMedia from './views/create_dish/dishmedia.jsx'
 import DraftDish from './views/create_dish/craftdishpage.jsx'
-
+//
+import NewSletter from './views/newsletterpage.jsx'
 //admin
 import PostManager from './views/admin/post/postpage.jsx'
 import DashBoard from './views/admin/dashboardpage.jsx'
@@ -48,6 +50,8 @@ const router = createBrowserRouter([
   {path:'/creation/nutrient',element:<NutrientFact/>},
   {path:'/creation/draft',element:<DraftDish/>},
   
+  //new
+  {path:'/news',element:<NewSletter/>},
 
   //admin
   {path:'/post', element:<PostManager/>},

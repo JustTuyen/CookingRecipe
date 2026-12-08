@@ -70,7 +70,6 @@ const DrawerHeader = styled('div')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'flex-end',
   padding: theme.spacing(0, 1),
-  // necessary for content to be below app bar
   ...theme.mixins.toolbar,
 }));
 
@@ -223,10 +222,10 @@ function SideMenu(){
                 variant="permanent"
                 open={open}
                 sx={{
-                    width: open ? 240 : 64,
+                    width: open ? 260 : 64,
                     flexShrink: 0,
                     '& .MuiDrawer-paper': {
-                        width: open ? 240 : 64,
+                        width: open ? 260 : 64,
                         overflowX: 'hidden',
                         transition: theme.transitions.create('width', {
                             easing: theme.transitions.easing.sharp,
@@ -308,7 +307,10 @@ function SideMenu(){
                                                 key={child.title}
                                                 sx={{ pl: 4 }}
                                             >
-                                                <ListItemIcon>
+                                                <ListItemIcon
+                                                sx={{
+                                                    color:"#F4AE52"
+                                                }}>
                                                     {child.icon}
                                                 </ListItemIcon>
 
