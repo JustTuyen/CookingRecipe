@@ -1,11 +1,13 @@
 import Navbar from "../../components/navbar";
 import Footer from "../../components/Footer";
-
+import * as React from 'react'
+import api from "../../auth/apiHandler";
+import { useNavigate, useParams } from 'react-router';
 
 //
 import ManageSearchOutlinedIcon from '@mui/icons-material/ManageSearchOutlined';
-
-
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ArrowLeftIcon from '@mui/icons-material/ArrowLeft';
 //
 import { Box, Grid, Stack, Typography, Button} from "@mui/material";
 
@@ -13,11 +15,71 @@ import { Box, Grid, Stack, Typography, Button} from "@mui/material";
 
 
 function Category(){
+    const [loading, setLoading] = React.useState(true)
+    const { catId } = useParams();
+    const [cat, setCat] =  React.useState([]);
+    React.useEffect(()=>{
+        async function fetchCategories() {
+            try{
+                const { data } = await api.get(`category/${catId}/`);
+                setCat(data.results ?? data);
+
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+        }
+
+        //
+        fetchCategories();
+    },[catId])
+
+    const groupedSubcats = React.useMemo(() => {
+        //check if subcat = []
+        if (!cat?.subcategories) return [];
+
+        //sorting by aplhbet
+        const sorted = [...cat.subcategories].sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+        //grouping it
+        const groups = new Map();
+        sorted.forEach((s) => {
+            const letter = s.name.charAt(0).toUpperCase();
+            if (!groups.has(letter)) groups.set(letter, []);
+            groups.get(letter).push(s);
+        });
+
+        return [...groups.entries()]; 
+    }, [cat]);
+
+    //check loading
+    if(loading==true){
+        return <p>Loading...</p>;
+    }
+
     return(
         <>
         <Navbar/>
             <div className="min-h-screen w-full flex justify-center">
                 <div className="w-full md:w-4/5 flex flex-col gap-2">
+                    <Box sx={{mt:2}}>
+                        <Stack direction={'column'} spacing={2} sx={{alignItems:'center'}}>
+                            <Typography variant="h3" sx={{fontWeight:'bold'}} gutterBottom>
+                                {cat.name}
+                            </Typography>
+                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                <ArrowRightIcon color="warning"/>
+                                <Typography variant="h6" gutterBottom>
+                                    {cat.description}
+                                </Typography>
+                                <ArrowLeftIcon color="warning"/>
+                            </Stack>
+                            
+                        </Stack>
+                    </Box>
                     <Box sx={{p:2, width:'100%', borderBottom:'1px solid black'}}>
                         <Stack direction={'row'} spacing={1} sx={{alignItems:'center', py:2}}>
                             <ManageSearchOutlinedIcon fontSize="large" sx={{color:'#D4621A'}}/>
@@ -27,72 +89,46 @@ function Category(){
                         direction="row"
                         useFlexGap
                         sx={{ flexWrap: 'wrap', justifyContent:'center' }}>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>A</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>B</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>C</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>D</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>E</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>F</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>G</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>H</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>I</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>J</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>K</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>L</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>M</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>N</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>O</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>P</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>Q</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>S</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>T</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>U</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>V</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>W</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>X</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>Y</Button>
-                            <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}>Z</Button>
+                            {groupedSubcats.map(([letter]) => (
+                                <Button variant="outlined" color='warning' sx={{fontWeight:'bold'}}
+                                onClick={() => {
+                                    document.getElementById(letter)?.scrollIntoView({
+                                        behavior: 'smooth',
+                                        block: 'start'
+                                    });
+                                }}>
+                                    {letter}
+                                </Button>
+                            ))}
                         </Stack>
                     </Box>
                     <section>
                         {/* sorting through letter A */}
-                        <Stack direction={'column'} spacing={2} sx={{my:2}}>
-                            <Box sx={{display:'flex', justifyContent:'center', 
-                                bgcolor:'#2A1A0E', width:'5%', borderRadius:'16px',p:2}}>
-                                <Typography variant='h5' sx={{color:'white'}}>A</Typography>
-                            </Box>
-                            <Grid container spacing={2}>
-                                <Grid size={3}>
-                                    <Typography variant='h6' sx={{py:2, borderTop:'1px solid black',
-                                        '&:hover': {
-                                            cursor:'pointer',
-                                            fontWeight: 'bold',
-                                        },
-                                    }}
-                                    >Antipasti</Typography>
+                        {groupedSubcats.map(([letter, items]) => (
+                            <Stack direction={'column'} spacing={2} sx={{my:2}} key={letter}>
+                                <Box
+                                sx={{display:'flex', justifyContent:'center', 
+                                    bgcolor:'#2A1A0E', width:'5%', borderRadius:'16px',p:2}}>
+                                    <Typography variant='h5' 
+                                    id={letter}
+                                    sx={{color:'white'}}>{letter}</Typography>
+                                </Box>
+                                <Grid container spacing={2}>
+                                    {items.map((s) => (
+                                        <Grid size={3}>
+                                            <Typography variant='h6' sx={{py:2, borderTop:'1px solid black',
+                                                '&:hover': {
+                                                    cursor:'pointer',
+                                                    fontWeight: 'bold',
+                                                },
+                                            }}
+                                            >{s.name}</Typography>
+                                        </Grid>
+                                    ))}
                                 </Grid>
-                            </Grid>
-                        </Stack>
+                            </Stack>
+                        ))}
 
-                        {/* sorting through letter B */}
-                        <Stack direction={'column'} spacing={2} sx={{my:2}}>
-                            <Box sx={{display:'flex', justifyContent:'center', 
-                                bgcolor:'#2A1A0E', width:'5%', borderRadius:'16px',p:2}}>
-                                <Typography variant='h5' sx={{color:'white'}}>B</Typography>
-                            </Box>
-                            <Grid container spacing={2}>
-                                <Grid size={3}>
-                                    <Typography variant='h6' sx={{py:2, borderTop:'1px solid black',
-                                        '&:hover': {
-                                            cursor:'pointer',
-                                            fontWeight: 'bold',
-                                        },
-                                    }}
-                                    >Antipasti</Typography>
-                                </Grid>
-                            </Grid>
-                        </Stack>
-                        
                     </section>
                 </div>
             </div>

@@ -33,10 +33,11 @@ const router = createBrowserRouter([
   {path:'/',element:<Home/>},
   {path:'*',element:<NotFound/>},
   {path:'/search',element:<Search/>},
-  {path:'/category',element:<Category/>},
-  {path:'/subcategory',element:<SubCategory/>},
-  {path:'/childcategory',element:<ChildCategory/>},
-  {path:'/grandchildcategory',element:<GrandChildCategory/>},
+  //
+  {path:'/category/:catId',element:<Category/>},
+  {path:'/subcategory/:subcatId',element:<SubCategory/>},
+  {path:'/childcategory/:childcatId',element:<ChildCategory/>},
+  {path:'/grandchildcategory/:grandchildId',element:<GrandChildCategory/>},
   {path:'/dish',element:<DishDetail/>},
   {path:'/dish/media',element:<DishMedia/>},
 

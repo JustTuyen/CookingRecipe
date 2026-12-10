@@ -19,20 +19,50 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import { Box, Button, Stack } from "@mui/material";
+import { useParams } from 'react-router';
+import api from '../../auth/apiHandler';
 
 
 
 
 function SubCategory(){
+    const {subcatId} = useParams();
+    const [subcat, setSubCat] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(()=>{
+        async function fetchSubCategory() {
+            try{
+                const {data} = await api.get(`subcategory/${subcatId}`);
+                setSubCat(data.results ?? data);
+                console.log(data);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+        }
+
+        fetchSubCategory()
+    },[subcatId]);
+
 
     const breadcrumbs = [
-        <Link underline="hover" key="1" color="inherit" href="/">
-            ingredients
+        <Link underline="hover" key="1" 
+        sx={{fontSize:'14px', color:'#F4AE52'}}
+        href="/"> 
+            {subcat.category_name}
         </Link>,
-        <Typography  key="2" sx={{ color: 'black', fontSize:'18px',fontWeight: 'bold' }}>
-            chicken
+        <Typography  key="2" sx={{ fontSize:'24px',color:'#D4621A', fontWeight:'bold' }}>
+            {subcat.name}
         </Typography>
     ];
+
+    //check loading
+    if(loading==true){
+        return <p>Loading...</p>;
+    }
+    
     return(
         <>
         <Navbar/>
@@ -49,11 +79,6 @@ function SubCategory(){
                         <Breadcrumbs
                         separator={<NavigateNextIcon fontSize="large" />}
                         aria-label="breadcrumb"
-                        sx={{
-                            fontSize: '18px',
-                            fontWeight: 'bold',
-                            color: 'black',
-                        }}
                         >
                             {breadcrumbs}
                         </Breadcrumbs>
@@ -61,26 +86,28 @@ function SubCategory(){
                     {/* info */}
                     <Stack spacing={1} sx={{alignItems:'center'}}>
                         <Typography variant="h4" sx={{fontWeight:'bold',py:2}} gutterBottom>
-                            CHICKEN
+                            {subcat.name}
                         </Typography>
                         <Typography variant="body1" sx={{ textAlign:'center', textWrap:'pretty'}} 
                         gutterBottom>
-                            Find recipes for fried chicken, chicken breast, grilled chicken, chicken wings, and more!
+                            {subcat.description}
                         </Typography>
                     </Stack>
 
-                    <Box sx={{p:2}}>
+                    <Box sx={{p:2, mb:4}}>
                         <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
                             <DiningOutlinedIcon/>
                             <Typography variant='body1' sx={{fontWeight:'bold'}}>
                                 looks for the dish you want based on categorized type:
                             </Typography>
                         </Stack>
-                        <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-2">
-                            <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                                <PlayArrowIcon />
-                                <Link underline="hover" color='black' variant='body1'>Fried Chicken</Link>
-                            </Stack>
+                        <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-4">
+                            {subcat.childsubcategories?.map((s)=>(
+                                <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                    <PlayArrowIcon />
+                                    <Link underline="hover" color='black' variant='body1'>{s.name}</Link>
+                                </Stack>
+                            ))}
                         </div>
                     </Box>
                     

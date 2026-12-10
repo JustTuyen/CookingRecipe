@@ -411,10 +411,13 @@ class ListingGrandChildCatSerializers(serializers.ModelSerializer):
 #3 in Category -> show subcategory
 class ListingSubCategorySerializers(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
+
+    
     class Meta:
-        model = Category
+        model = GrandChildCategory
         fields = [
             'id', 'name',
+            
             'status_name',
         ]
         read_only_fields = ['id']
@@ -422,11 +425,22 @@ class ListingSubCategorySerializers(serializers.ModelSerializer):
 #3 in child category page -> show grandchild categories
 class PageChildCategorySerializers(serializers.ModelSerializer):
     grandchildcategories = ListingGrandChildCatSerializers(many=True, read_only=True)
+    category_name = serializers.CharField(
+        source="subCategory.category.name",
+        read_only=True
+    )
+
+    subcategory_name = serializers.CharField(
+        source="subCategory.name",
+        read_only=True
+    )
     dishes = ListingDishCardSerializers(many=True, read_only=True)
     class Meta:
-        model = Category
+        model = ChildSubCategory
         fields = [
             'id', 'name','description',
+            'category_name',
+            'subcategory_name',
             'grandchildcategories',
             'dishes'
         ]
@@ -435,10 +449,29 @@ class PageChildCategorySerializers(serializers.ModelSerializer):
 #4 in grandchild category page
 class PageGrandChildCategorySerializers(serializers.ModelSerializer):
     dishes = ListingDishCardSerializers(many=True, read_only=True)
+    category_name = serializers.CharField(
+            source="childSubCategory.subCategory.category.name",
+            read_only=True
+        )
+    
+    subcategory_name = serializers.CharField(
+        source="childSubCategory.subCategory.name",
+        read_only=True
+    )
+
+    childCategory_name = serializers.CharField(
+        source="childSubCategory.name",
+        read_only=True
+    )
+    dishes = ListingDishCardSerializers(many=True, read_only=True)
     class Meta:
-        model = Category
+        model = GrandChildCategory
         fields = [
             'id', 'name','description',
+            'category_name',
+            'subcategory_name',
+            'description',
+            'childCategory_name',
             'dishes'
         ]
         read_only_fields = ['id']
@@ -446,11 +479,13 @@ class PageGrandChildCategorySerializers(serializers.ModelSerializer):
 #5 in category page -> show sub categories
 class PageSubCategorySerializers(serializers.ModelSerializer):
     dishes = ListingDishCardSerializers(many=True, read_only=True)
+    category_name = serializers.CharField(source="category.name", read_only=True)
     childsubcategories = ListingChildCatSerializers(many=True, read_only=True)
     class Meta:
         model = Category
         fields = [
             'id', 'name','description',
+            'category_name',
             'childsubcategories',
             'dishes'
         ]

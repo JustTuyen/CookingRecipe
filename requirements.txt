@@ -3,11 +3,12 @@ Django
 version:6.1.2
 package:
 + django-cors-headers
-+ djangorestframework
++ django_restframework
 + django-environ
 + psycopg2-binary
 + pip install cloudinary
 + pip install pillow
++ pip install markdown       # Markdown support for the browsable API.
 
 
 react vite:

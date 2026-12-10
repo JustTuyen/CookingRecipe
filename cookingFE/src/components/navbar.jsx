@@ -1,6 +1,6 @@
 import * as React from 'react';
 import icon from '../assets/icon.png'
-
+import api from '../auth/apiHandler';
 //
 import './css/navbar.css'
 //icon
@@ -34,8 +34,27 @@ import Popper from '@mui/material/Popper';
 
 //
 function Navbar(){
-   
 
+    const [loading, setLoading] = React.useState(true);
+    const [cats, setCats] = React.useState([]);
+    
+    React.useEffect(()=>{
+        async function fetchCategories() {
+            try{
+                const {data} = await api.get('category/');
+                setCats(data.results ?? data);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+            
+        }
+
+        fetchCategories();
+    },[])
+
+    
     //subcategory drawer
     const [openSubDrawer, setOpenSubDrawer] = React.useState(false);
     const handleSubDrawer = () => {
@@ -104,18 +123,24 @@ function Navbar(){
 
     //handle open subcategory
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const [selectedCategory, setSelectedCategory] = React.useState(null);
 
     const open = Boolean(anchorEl);
 
-    const handleOpen = (event) => {
+    const handleOpen = (event, category) => {
         setAnchorEl(event.currentTarget);
+        setSelectedCategory(category);
     };
 
     const handleClose = () => {
         setAnchorEl(null);
+        setSelectedCategory(null);
     };
 
 
+    if(loading==true){
+        return <p>Loading...</p>
+    }
     return(
         <>
         <nav className="bg-[#FEF3E2] p-4">
@@ -177,39 +202,47 @@ function Navbar(){
                         display: { xs: 'none', lg: 'flex' },
                     }}
                 >
-                    <Grid
-                        onMouseEnter={handleOpen}
-                        onMouseLeave={handleClose}
-                    >
-                        <Button
-                        aria-haspopup="true"
-                        aria-expanded={open}
-                        sx={{
-                            color: '#D4621A',
-                            fontWeight: 'bold',
-                        }}
+                    {cats.map((s) => (
+                        <Grid
+                            key={s.id}
+                            onMouseEnter={(event) => handleOpen(event, s)}
                         >
-                            Category
-                        </Button>
-
+                                <Button
+                                aria-haspopup="true"
+                                aria-expanded={open && selectedCategory?.id === s.id}
+                                sx={{
+                                    color: '#D4621A',
+                                    fontWeight: 'bold',
+                                }}
+                                key={s.id}
+                                >
+                                    {s.name}
+                                </Button>
+                        </Grid>
+                        ))}
                         <Popper
                         open={open}
                         anchorEl={anchorEl}
                         placement="bottom-start"
                         style={{ zIndex: 1300 }}
                         >
-                            <Paper>
+                            <Paper
+                            onMouseEnter={() => {}}
+                            onMouseLeave={handleClose}
+                            sx={{ minWidth: 180 }}>
+                            {selectedCategory?.subcategories?.map((x) => (
                             <MenuList>
                                 <MenuItem
                                     onClick={handleClose}
                                     sx={{ color: '#D4621A' }}
                                 >
-                                    Subcategory
+                                    {x.name}
                                 </MenuItem>
                             </MenuList>
+                            ))}
                             </Paper>
                         </Popper>
-                    </Grid>
+           
                 </Grid>
             </Stack>
         </nav>

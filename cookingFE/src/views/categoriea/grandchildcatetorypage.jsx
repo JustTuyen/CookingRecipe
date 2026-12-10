@@ -10,24 +10,60 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import { Stack } from "@mui/material";
+import { useParams } from 'react-router';
+import api from '../../auth/apiHandler';
 
 
 
 
 function GrandChildCategory(){
 
+    const {grandchildId} = useParams();
+    const [grandchild, setGrandChild] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() =>{
+        async function fetchGrandChildCategory() {
+            try{
+                const {data} = await api.get(`grandchildcategory/${grandchildId}/`);
+                setGrandChild(data.result ?? data);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false)
+            }
+        }
+
+        fetchGrandChildCategory();
+    },[grandchildId])
+
+
+    
+
+
+    //check loading
+    if(loading==true){
+        return <p>Loading...</p>;
+    }
+
+
     const breadcrumbs = [
-        <Link underline="hover" key="1" color="inherit" href="/">
-            ingredients
+        <Link underline="hover" sx={{fontSize:'14px', color:'#F4AE52'}}
+        key="1" href="/">
+            {grandchild.category_name}
         </Link>,
-        <Link underline="hover" key="2" color="inherit" href="/">
-            chicken
+        <Link underline="hover"
+        sx={{fontSize:'14px', color:'#F4AE52'}}
+         key="2" href="/">
+            {grandchild.subcategory_name}
         </Link>,
-        <Link  underline="hover" key="3" color="inherit" href="/">
-            Fried Chicken
+        <Link  underline="hover" key="3" 
+        sx={{fontSize:'14px', color:'#F4AE52'}}
+        href="/">
+            {grandchild.childCategory_name}
         </Link>,
-        <Typography  key="4" sx={{ color: 'black', fontSize:'18px',fontWeight: 'bold' }}>
-            Beef Short Ribs
+        <Typography  key="4" sx={{ fontSize:'24px',color:'#D4621A', fontWeight:'bold' }}>
+            {grandchild.name}
         </Typography>,
     ];
     return(
@@ -41,11 +77,6 @@ function GrandChildCategory(){
                         <Breadcrumbs
                         separator={<NavigateNextIcon fontSize="large" />}
                         aria-label="breadcrumb"
-                        sx={{
-                            fontSize: '18px',
-                            fontWeight: 'bold',
-                            color: 'black',
-                        }}
                         >
                             {breadcrumbs}
                         </Breadcrumbs>
@@ -53,11 +84,11 @@ function GrandChildCategory(){
                     {/* info */}
                     <Stack spacing={1} sx={{alignItems:'center'}}>
                         <Typography variant="h4" sx={{fontWeight:'bold',py:2}} gutterBottom>
-                            Beef Short Ribs
+                            {grandchild.name}
                         </Typography>
                         <Typography variant="body1" sx={{ textAlign:'center', textWrap:'pretty'}} 
                         gutterBottom>
-                            Find recipes for fried chicken, chicken breast, grilled chicken, chicken wings, and more!
+                            {grandchild.description}
                         </Typography>
                     </Stack>
                     
@@ -65,7 +96,7 @@ function GrandChildCategory(){
                 
                 {/* dishes menu */}
                 <section id="dishesMenu">
-                    <DishMenu />
+                    <DishMenu dishes={grandchild.dishes ?? []}/>
                 </section>
             </div>
         </div>

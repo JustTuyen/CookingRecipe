@@ -84,8 +84,6 @@ class DishViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
-
-
 #IngredientViewSet
 class IngredientViewSet(viewsets.ModelViewSet):
     queryset = Ingredient.objects.all()

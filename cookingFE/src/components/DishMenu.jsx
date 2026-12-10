@@ -17,7 +17,7 @@ import Pagination from '@mui/material/Pagination';
 
 
 
-function DishMenu(){
+function DishMenu({ dishes = [] }){
     const value = 3.5;
     const labels = {
         0.5: 'Useless',
@@ -61,56 +61,66 @@ function DishMenu(){
 
             {/* dish card */}
             <div className="grid lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1 gap-4 p-2">
-                <Card elevation={3} sx={{ maxWidth: 325 }} className=" mx-auto">
-                    <CardActionArea>
-                        <div className="relative">
-                            <div className='absolute inset-0 z-10 flex 
-                            justify-end items-start p-2 pointer-events-none'>
-                                <Stack
-                                    direction="column"
-                                    spacing={1}
-                                    sx={{
-                                        padding: "2px",
-                                        backgroundColor: "white",
-                                        borderRadius: "24px",
-                                        justifyContent: "center",
-                                        alignItems: "center",
-                                        pointerEvents: "auto",
-                                    }}>
-                                    <IconButton aria-label="go to page" size="small">
-                                        <ShareIcon fontSize="inherit" />
-                                    </IconButton>
-                                    <IconButton aria-label="like" size="small">
-                                        <FavoriteBorderIcon fontSize="inherit" />
-                                    </IconButton>
-                                </Stack>
-                            </div>
-                            <CardMedia
-                                sx={{ height: 200 }}
-                                image={Dish}
-                                title="dish image"
-                            />
-                        </div>
-                        <CardContent>
-                            <Typography gutterBottom variant="body2" sx={{ color: 'text.secondary' }}>
-                                banana-bread
-                            </Typography>
-                            <Typography variant="h5" gutterBottom sx={{fontWeight:'bold'}}>
-                                Blueberry Banana Bread
-                            </Typography>
-                            <Box sx={{ width: 200, display: 'flex', alignItems: 'center',py:2 }}>
-                                <Rating
-                                    name="text-feedback"
-                                    value={value}
-                                    readOnly
-                                    precision={0.5}
-                                    emptyIcon={<StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />}
+                {dishes.map((dish) => (
+                    <Card 
+                    key={dish.id}
+                    elevation={3} sx={{ maxWidth: 325 }} className=" mx-auto">
+                        <CardActionArea>
+                            <div className="relative">
+                                <div className='absolute inset-0 z-10 flex 
+                                justify-end items-start p-2 pointer-events-none'>
+                                    <Stack
+                                        direction="column"
+                                        spacing={1}
+                                        sx={{
+                                            padding: "2px",
+                                            backgroundColor: "white",
+                                            borderRadius: "24px",
+                                            justifyContent: "center",
+                                            alignItems: "center",
+                                            pointerEvents: "auto",
+                                        }}>
+                                        <IconButton aria-label="go to page" size="small">
+                                            <ShareIcon fontSize="inherit" />
+                                        </IconButton>
+                                        <IconButton aria-label="like" size="small">
+                                            <FavoriteBorderIcon fontSize="inherit" />
+                                        </IconButton>
+                                    </Stack>
+                                </div>
+                                <CardMedia
+                                    sx={{ height: 200 }}
+                                    image={Dish}
+                                    title="dish image"
                                 />
-                                <Box sx={{ ml: 2 }}>({labels[value]})</Box>
-                            </Box>
-                        </CardContent>
-                    </CardActionArea>
-                </Card>
+                            </div>
+                            <CardContent>
+                                {dish.grandsubcategory_name != null ? (
+                                        <Typography gutterBottom variant="body2" sx={{ color: 'text.secondary' }}>
+                                            {dish.grandsubcategory_name}
+                                        </Typography>
+                                    ):(
+                                        <Typography gutterBottom variant="body2" sx={{ color: 'text.secondary' }}>
+                                            {dish.childsubcategory_name}
+                                        </Typography>
+                                    )}
+                                <Typography variant="h5" gutterBottom sx={{fontWeight:'bold'}}>
+                                    {dish.name}
+                                </Typography>
+                                <Box sx={{ width: 200, display: 'flex', alignItems: 'center',py:2 }}>
+                                    <Rating
+                                        name="text-feedback"
+                                        value={value}
+                                        readOnly
+                                        precision={0.5}
+                                        emptyIcon={<StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />}
+                                    />
+                                    <Box sx={{ ml: 2 }}>({labels[value]})</Box>
+                                </Box>
+                            </CardContent>
+                        </CardActionArea>
+                    </Card>
+                ))}
             </div>
 
             {/* Pagination */}
