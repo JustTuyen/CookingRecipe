@@ -30,6 +30,7 @@ import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
 import Popper from '@mui/material/Popper';
+import { Link } from '@mui/material';
 
 
 //
@@ -56,9 +57,11 @@ function Navbar(){
 
     
     //subcategory drawer
-    const [openSubDrawer, setOpenSubDrawer] = React.useState(false);
-    const handleSubDrawer = () => {
-        setOpenSubDrawer(!openSubDrawer);
+    const [selectedCategoryDrawer, setSelectedCategoryDrawer] = React.useState(null);
+    const handleSubDrawer = (categoryId) => {
+        setSelectedCategoryDrawer((prev) =>
+            prev === categoryId ? null : categoryId
+        );
     };
 
     // drawer
@@ -105,18 +108,46 @@ function Navbar(){
                 </Box>
                 <Divider variant='middle'/>
                 <List>
-                    <ListItemButton onClick={handleSubDrawer}>
-                        <ListItemText primary="subcategory" />
-                        {openSubDrawer ? <ExpandLess /> : <ExpandMore />}
-                    </ListItemButton> 
+                    {cats.map((s) => (
+                        <React.Fragment key={s.id}>
+                            <ListItemButton
+                                onClick={() => handleSubDrawer(s.id)}
+                            >
+                                <Link
+                                underline='none'
+                                color='black'
+                                sx={{fontSize:'18px'}}
+                                 href={`/category/${s.id}`}>{s.name}</Link>
+
+                                {selectedCategoryDrawer === s.id
+                                    ? <ExpandLess />
+                                    : <ExpandMore />
+                                }
+                            </ListItemButton>
+
+                            <Collapse
+                                in={selectedCategoryDrawer === s.id}
+                                timeout="auto"
+                                unmountOnExit
+                            >
+                                <List component="div" disablePadding>
+                                    {s.subcategories?.map((sub) => (
+                                        <ListItemButton
+                                            key={sub.id}
+                                            sx={{ pl: 4 }}
+                                        >
+                                            <Link 
+                                            underline='none'
+                                            color='black'
+                                            sx={{fontSize:'16px'}}
+                                            href={`/subcategory/${sub.id}`}>{sub.name}</Link>
+                                        </ListItemButton>
+                                    ))}
+                                </List>
+                            </Collapse>
+                        </React.Fragment>
+                    ))}
                 </List>
-                <Collapse in={openSubDrawer} timeout="auto" unmountOnExit>
-                    <List component="div" disablePadding>
-                        <ListItemButton sx={{ pl: 4 }}>
-                            <ListItemText primary="subcategory name" />
-                        </ListItemButton>
-                    </List>
-                </Collapse>
             </Stack>
         </Box>
     );
@@ -234,9 +265,9 @@ function Navbar(){
                             <MenuList>
                                 <MenuItem
                                     onClick={handleClose}
-                                    sx={{ color: '#D4621A' }}
                                 >
-                                    {x.name}
+                                    <Link underline='none'
+                                    color='warning' href={`/subcategory/${x.id}`}>{x.name}</Link>
                                 </MenuItem>
                             </MenuList>
                             ))}

@@ -10,6 +10,7 @@ import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import ArrowLeftIcon from '@mui/icons-material/ArrowLeft';
 //
 import { Box, Grid, Stack, Typography, Button} from "@mui/material";
+import Link from '@mui/material/Link';
 
 
 
@@ -116,13 +117,16 @@ function Category(){
                                 <Grid container spacing={2}>
                                     {items.map((s) => (
                                         <Grid size={3}>
-                                            <Typography variant='h6' sx={{py:2, borderTop:'1px solid black',
-                                                '&:hover': {
-                                                    cursor:'pointer',
-                                                    fontWeight: 'bold',
-                                                },
-                                            }}
-                                            >{s.name}</Typography>
+                                            <Link variant='h6' 
+                                            underline="hover"
+                                            color="black"
+                                            href={`/subcategory/${s.id}`}
+                                            sx={{
+                                                    py:2, borderTop:'1px solid black',
+                                                }}
+                                            >
+                                                {s.name}
+                                            </Link>
                                         </Grid>
                                     ))}
                                 </Grid>

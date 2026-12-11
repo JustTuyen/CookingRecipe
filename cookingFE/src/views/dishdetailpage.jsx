@@ -36,6 +36,8 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { useParams } from 'react-router';
+import api from '../auth/apiHandler';
 //
 
 function DishDetail(){
@@ -45,16 +47,47 @@ function DishDetail(){
         setOpenNutrient(!openNutrient);
     };
 
+    
+    const value = 3.5;
+
+    const [loading, setLoading] = React.useState(true);
+    const {dishId} = useParams();
+    const [dish, setDish] = React.useState(null);
+
+    React.useEffect(()=>{
+        async function fetchDishDetail() {
+            try{
+                const {data} = await api.get(`dish/${dishId}`);
+                setDish(data.results ?? data);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+        }
+
+        fetchDishDetail();
+    },[dishId]);
+
+    if(loading==true){
+        return <p>Loading...</p>
+    }
+
     const breadcrumbs = [
-        <Link underline="hover" key="1" color="inherit" href="/">
-            ingredients
+        <Link underline="hover" key="1" color="inherit">
+            {dish.category_name}
         </Link>,
-        <Typography  key="2" sx={{ color: 'black', fontSize:'18px',fontWeight: 'bold' }}>
-            chicken
+        <Link underline="hover" key="2" color="inherit" href="/">
+            {dish.subcategory_name}
+        </Link>,
+        <Link underline="hover" key="3" color="inherit" href="/">
+            {dish.childsubcategory_name}
+        </Link>,
+        <Typography  key="4" sx={{ color: 'black', fontSize:'18px',fontWeight: 'bold' }}>
+            {dish.grandsubcategory_name}
         </Typography>
     ];
 
-    const value = 3.5;
 
     return(
         <>
@@ -84,18 +117,18 @@ function DishDetail(){
 
                             {/* name */}
                             <Typography variant='h4' gutterBottom sx={{fontWeight:'bold'}}>
-                                Loaf Pan Short Ribs for 2
+                                {dish.name}
                             </Typography>
 
                             {/* author and public date */}
                             <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                                 <CoPresentIcon fontSize="medium" sx={{color:'#D4621A'}}/>
                                 <Typography variant='body2' gutterBottom>
-                                    By John Mitzewich
+                                    By {dish.fullname}
                                 </Typography>
                                 <RemoveIcon fontSize="small"/>
                                 <Typography variant='body2' gutterBottom>
-                                    Published on April 15, 2026
+                                    Published on {dish.created_at}
                                 </Typography>
                             </Stack>
 
@@ -130,7 +163,7 @@ function DishDetail(){
                                 py:2
                             }}>
                                 <Typography variant='body2' gutterBottom sx={{textWrap:'pretty'}}>
-                                    Chef John's scaled-down technique produces tender short ribs with a kiss of sherry wine, a touch of tomato, and fragrant herbs— the perfect flavor profile for beef short ribs. "I insist that you serve them over mashed potatoes; they are incredibly delicious."
+                                    {dish.description}
                                 </Typography>
                             </Box>
                         
@@ -216,17 +249,17 @@ function DishDetail(){
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-2">
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>Cooking time:</Typography>
-                                        <Typography variant="body1">15 min</Typography>
+                                        <Typography variant="body1">{dish.cooking_time}</Typography>
                                     </Stack>
 
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>prep time:</Typography>
-                                        <Typography variant="body1">20 min</Typography>
+                                        <Typography variant="body1">{dish.prep_time}</Typography>
                                     </Stack>
 
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>total time:</Typography>
-                                        <Typography variant="body1">35 min</Typography>
+                                        <Typography variant="body1">{dish.total_time}</Typography>
                                     </Stack>
 
                                 </div>
@@ -241,17 +274,17 @@ function DishDetail(){
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-2">
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>Servings:</Typography>
-                                        <Typography variant="body1">12</Typography>
+                                        <Typography variant="body1">{dish.serving}</Typography>
                                     </Stack>
 
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>Yield:</Typography>
-                                        <Typography variant="body1">10</Typography>
+                                        <Typography variant="body1">{dish.yields}</Typography>
                                     </Stack>
 
                                     <Stack spacing={1}>
                                         <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>Difficulty:</Typography>
-                                        <Typography variant="body1">5</Typography>
+                                        <Typography variant="body1">{dish.difficulty}</Typography>
                                     </Stack>
 
                                 </div>
@@ -288,22 +321,33 @@ function DishDetail(){
                                 </Typography>
                             </Stack>
                             <Box sx={{py:2}}>
-                                <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                                    <ArrowRightIcon/>
-                                    <Typography variant="body1">
-                                        quality
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        Name
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        unit
-                                    </Typography>
-                                    <Divider orientation="vertical" variant="middle" flexItem />
-                                    <Typography variant="body1" sx={{color:'#C5C1C1'}}>
-                                        (note)
-                                    </Typography>
-                                </Stack>
+                            {dish.dish_ingredients?.length > 0 ? (
+                                dish.dish_ingredients.map((ingredient) => (
+                                    <Stack key={ingredient.id}
+                                    spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                        <ArrowRightIcon/>
+                                        <Typography variant="body1">
+                                            {ingredient.quantity}
+                                        </Typography>
+                                        <Typography variant="body1">
+                                            {ingredient.ingredient_name}
+                                        </Typography>
+                                        <Typography variant="body1">
+                                            {ingredient.unit}
+                                        </Typography>
+                                        <Divider orientation="vertical" variant="middle" flexItem />
+                                        {ingredient.note !== "" && (
+                                            <Typography variant="body1" sx={{color:'#C5C1C1'}}>
+                                                ({ingredient.note})
+                                            </Typography>
+                                        )}
+                                    </Stack>
+                                ))
+                            ):(
+                                <div className="">
+                                    <p>no instruction? please report us about this :( !!!</p>
+                                </div>
+                            )}
                             </Box>
                         </Box>
 
@@ -316,52 +360,66 @@ function DishDetail(){
                             </Typography>
                         
                             <Box sx={{py:2}}>
-                                <Stack spacing={1}>
-                                    <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
-                                        Step 1
-                                    </Typography>
-                                    <Typography variant='body2' gutterBottom sx={{textWrap:'pretty'}}>
-                                        Chef John's scaled-down technique produces tender short ribs with a kiss of sherry wine, a touch of tomato, and fragrant herbs— the perfect flavor profile for beef short ribs. "I insist that you serve them over mashed potatoes; they are incredibly delicious."
-                                    </Typography>
-                                    <img src={Dish} 
-                                    height={300} width={'100%'}
-                                    alt='category image'/>
-                                </Stack>
+                                {dish.directions?.length > 0 ? (
+                                    dish.directions.map((direction) => (
+                                    <Stack spacing={1} key={direction.id}>
+                                        <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
+                                            Step {direction.step_number}
+                                        </Typography>
+                                        <Typography variant='h6' gutterBottom sx={{textWrap:'pretty'}}>
+                                            {direction.instruction}
+                                        </Typography>
+                                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                            <Typography variant='h6'sx={{fontWeight:'bold', color:'black'}}>Duration:</Typography>
+                                            <Typography variant='body1'>{direction.duration} (mins)</Typography>
+                                        </Stack>
+                                        <img src={Dish} 
+                                        height={300} width={'100%'}
+                                        alt='category image'/>
+                                    </Stack>
+                                ))
+                                ):(
+                                    <div className="">
+                                        <p>no instruction? please report us about this :( !!!</p>
+                                    </div>
+                                )}
                             </Box>
 
-                            <Box
-                                sx={{
-                                    backgroundColor: "#FEF3E2",
-                                    p: 2,
-                                    my: 4,
-                                    borderRadius: '16px',
-                                    position: 'relative',
-                                    border: "2px solid #D4621A"
-                                }}
-                            >
-                                <Avatar
+                            {/* chef note */}
+                            {dish.chef_note?.trim() && (
+                                <Box
                                     sx={{
-                                        left: '50%',
-                                        transform: 'translateX(-50%)',
-                                        bgcolor: '#D4621A',
-                                        width: 56,
-                                        height: 56,
-                                        position: 'absolute',
-                                        top: '-28px'
-                                    }}>
-                                    <NewReleasesOutlinedIcon fontSize="large" />
-                                </Avatar>
+                                        backgroundColor: "#FEF3E2",
+                                        p: 2,
+                                        my: 4,
+                                        borderRadius: '16px',
+                                        position: 'relative',
+                                        border: "2px solid #D4621A"
+                                    }}
+                                >
+                                    <Avatar
+                                        sx={{
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                            bgcolor: '#D4621A',
+                                            width: 56,
+                                            height: 56,
+                                            position: 'absolute',
+                                            top: '-28px'
+                                        }}>
+                                        <NewReleasesOutlinedIcon fontSize="large" />
+                                    </Avatar>
+                                    <Box sx={{ textAlign: 'center', py:2}}>
+                                        <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'black' }}>
+                                            Chef's Note
+                                        </Typography>
 
-                                <Box sx={{ textAlign: 'center', py:2}}>
-                                    <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'black' }}>
-                                        Chef's Note
-                                    </Typography>
-
-                                    <Typography variant='body1' gutterBottom sx={{ textWrap: 'pretty', color: "black" }}>
-                                        If you want to use all butter, or all oil, for browning the chicken, feel free. You can also use any kind of potato you prefer.
-                                    </Typography>
+                                        <Typography variant='body1' gutterBottom sx={{ textWrap: 'pretty', color: "black" }}>
+                                            {dish.chef_note}
+                                        </Typography>
+                                    </Box>
                                 </Box>
-                            </Box>
+                            )}
                         </Box>
 
                         {/* Nutrition Facts */}
@@ -373,26 +431,26 @@ function DishDetail(){
                             <Typography variant="h4" sx={{fontWeight:'bold', color:'black',my:2}}>
                                 Nutrition Facts:
                             </Typography>
-
+                            
                             {/* general stats */}
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-2">
                                 <Stack spacing={1}>
-                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>112</Typography>
+                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>{dish.nutritionFacts?.[0]?.calories ?? 0}</Typography>
                                     <Typography variant="body1">Calories</Typography>
                                 </Stack>
 
                                 <Stack spacing={1}>
-                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>112</Typography>
+                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>{dish.nutritionFacts?.[0]?.fat ?? 0}</Typography>
                                     <Typography variant="body1">Fat</Typography>
                                 </Stack>
 
                                 <Stack spacing={1}>
-                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>112</Typography>
+                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>{dish.nutritionFacts?.[0]?.carbs ?? 0}</Typography>
                                     <Typography variant="body1">Carbs</Typography>
                                 </Stack>
 
                                 <Stack spacing={1}>
-                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>112</Typography>
+                                    <Typography variant="body1" sx={{color:'#2A1A0E', fontWeight:'bold'}}>{dish.nutritionFacts?.[0]?.protein ?? 0}</Typography>
                                     <Typography variant="body1">Protein</Typography>
                                 </Stack>
 
@@ -409,8 +467,8 @@ function DishDetail(){
                                     <Box sx={{border:'1px solid black',p:2, borderRadius:'16px'}}>
                                         <Stack direction={'column'} spacing={1}>
                                             <Typography variant='h5' sx={{fontWeight:'bold'}}>Nutrition Facts</Typography>
-                                            <Typography variant='body1'>Servings Per Recipe 6</Typography>
-                                            <Typography variant='body1'>Calories: 263</Typography>
+                                            <Typography variant='body1'>Servings Per Recipe: {dish.serving}</Typography>
+                                            <Typography variant='body1'>Calories: {dish.nutritionFacts?.[0]?.calories ?? 0}</Typography>
                                         </Stack>
                                         <Divider textAlign='right'>
                                             <Typography variant='h6' sx={{fontWeight:'bold'}}>% Daily Value *</Typography>
@@ -419,10 +477,74 @@ function DishDetail(){
                                             <div className="flex justify-between">
                                                 <Stack direction={'row'} spacing={1}>
                                                     <Typography variant='body1' sx={{fontWeight:'bold'}}>Total Carbohydrate:</Typography>
-                                                    <Typography variant='body1'>29g</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.calories ?? 0}</Typography>
                                                 </Stack>
                                                 <Typography variant='body1'>10%</Typography>
                                             </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Dietary Fiber:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.dietary_fiber ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Total Sugars:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.total_sugars ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Saturated Fat:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.saturated_fat ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Cholesterol:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.cholesterol ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Vitamin C:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.vitamin_C ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Sodium:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.sodium ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Calcium:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.calcium ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Iron:</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.iron ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <Stack direction={'row'} spacing={1}>
+                                                    <Typography variant='body1' sx={{fontWeight:'bold'}}>Potassium :</Typography>
+                                                    <Typography variant='body1'>{dish.nutritionFacts?.[0]?.potassium ?? 0}</Typography>
+                                                </Stack>
+                                                <Typography variant='body1'>10%</Typography>
+                                            </div>
+                                            
                                         </Stack>
                                         <Divider variant='middle'/>
                                         {/* notes */}

@@ -3,6 +3,7 @@ import * as React from 'react';
 //
 import Navbar from "../../components/navbar";
 import DishMenu from '../../components/DishMenu';
+import NoDish from '../../components/NoDish';
 //
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 //
@@ -49,17 +50,17 @@ function GrandChildCategory(){
 
     const breadcrumbs = [
         <Link underline="hover" sx={{fontSize:'14px', color:'#F4AE52'}}
-        key="1" href="/">
+        key="1" href={`/category/${grandchild.category_id}`}> 
             {grandchild.category_name}
         </Link>,
         <Link underline="hover"
         sx={{fontSize:'14px', color:'#F4AE52'}}
-         key="2" href="/">
+         key="2" href={`/subcategory/${grandchild.subcategory_id}`}>
             {grandchild.subcategory_name}
         </Link>,
         <Link  underline="hover" key="3" 
         sx={{fontSize:'14px', color:'#F4AE52'}}
-        href="/">
+        href={`/childcategory/${grandchild.subcategory_id}`}>
             {grandchild.childCategory_name}
         </Link>,
         <Typography  key="4" sx={{ fontSize:'24px',color:'#D4621A', fontWeight:'bold' }}>
@@ -71,8 +72,8 @@ function GrandChildCategory(){
         <Navbar/>
         <div className="min-h-screen w-full flex justify-center">
             <div className="w-full md:w-4/5 flex flex-col gap-2">
-                <section className='p-8'>  
-                    <Stack spacing={2} sx={{alignItems:'center'}}>                        
+                <section className=''>  
+                    <Stack spacing={2} sx={{alignItems:'center',py:2}}>                    
                         {/* navigator */}
                         <Breadcrumbs
                         separator={<NavigateNextIcon fontSize="large" />}
@@ -96,7 +97,11 @@ function GrandChildCategory(){
                 
                 {/* dishes menu */}
                 <section id="dishesMenu">
-                    <DishMenu dishes={grandchild.dishes ?? []}/>
+                    {grandchild.dishes?.length > 0 ? (
+                        <DishMenu dishes={grandchild.dishes} />
+                    ) : (
+                        <NoDish id={grandchild.id} />
+                    )}
                 </section>
             </div>
         </div>

@@ -143,7 +143,6 @@ function DishMenu({ dishes = [] }){
                 />
             </Box>
         </section>
-
         </>
     )
 }

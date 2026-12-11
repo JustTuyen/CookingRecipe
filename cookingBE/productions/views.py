@@ -40,7 +40,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 #sub categories page
 class SubCategoryViewSet(viewsets.ModelViewSet):
     queryset = SubCategory.objects.all().prefetch_related(
-        'childsubcategories',
+        'childsubcategories','media',
     )
     serializer_class = PageSubCategorySerializers
     permission_classes = [permissions.AllowAny]

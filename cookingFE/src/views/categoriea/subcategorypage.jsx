@@ -7,6 +7,7 @@ import Navbar from "../../components/navbar";
 import Footer from "../../components/Footer";
 import DishMenu from '../../components/DishMenu';
 import DishHeader from '../../components/DishHeader'
+import NoDish from '../../components/NoDish';
 //
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import DiningOutlinedIcon from '@mui/icons-material/DiningOutlined';
@@ -50,7 +51,7 @@ function SubCategory(){
     const breadcrumbs = [
         <Link underline="hover" key="1" 
         sx={{fontSize:'14px', color:'#F4AE52'}}
-        href="/"> 
+        href={`/category/${subcat.category_id}`}> 
             {subcat.category_name}
         </Link>,
         <Typography  key="2" sx={{ fontSize:'24px',color:'#D4621A', fontWeight:'bold' }}>
@@ -68,15 +69,16 @@ function SubCategory(){
         <Navbar/>
         <div className="min-h-screen w-full flex justify-center">
             <div className="w-full md:w-4/5 flex flex-col gap-2">
-                <section className='p-8'>  
-                    <Stack spacing={2} sx={{alignItems:'center'}}>
+                <section className=''>  
+                    <Stack spacing={2} sx={{alignItems:'center'}}>  
                         {/* cat image */}
-                        <img src={Cat} 
+                        <img src={subcat.media.url} 
                         height={300} width={'100%'}
-                        alt='category image'/>
+                        alt={subcat.media.alt_text} />
                         
                         {/* navigator */}
                         <Breadcrumbs
+                        sx={{p:2}}
                         separator={<NavigateNextIcon fontSize="large" />}
                         aria-label="breadcrumb"
                         >
@@ -94,22 +96,30 @@ function SubCategory(){
                         </Typography>
                     </Stack>
 
-                    <Box sx={{p:2, mb:4}}>
-                        <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                            <DiningOutlinedIcon/>
-                            <Typography variant='body1' sx={{fontWeight:'bold'}}>
-                                looks for the dish you want based on categorized type:
-                            </Typography>
-                        </Stack>
-                        <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-4">
-                            {subcat.childsubcategories?.map((s)=>(
-                                <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                                    <PlayArrowIcon />
-                                    <Link underline="hover" color='black' variant='body1'>{s.name}</Link>
-                                </Stack>
-                            ))}
-                        </div>
-                    </Box>
+                    {subcat.childsubcategories ?.length > 0 ? (
+                        <Box sx={{p:2, mb:4}}>
+                            <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                <DiningOutlinedIcon/>
+                                <Typography variant='body1' sx={{fontWeight:'bold'}}>
+                                    looks for the dish you want based on categorized type:
+                                </Typography>
+                            </Stack>
+                            <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-4">
+                                {subcat.childsubcategories?.map((s)=>(
+                                    <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                        <PlayArrowIcon />
+                                        <Link underline="hover" color='black' 
+                                        href={`/childcategory/${s.id}`}
+                                        variant='body1'>{s.name}</Link>
+                                    </Stack>
+                                ))}
+                            </div>
+                        </Box>
+                    ):(
+                        <Box sx={{p:2}}>
+                            <p>no  lower level cats</p>
+                        </Box>
+                    )}
                     
                     <Stack spacing={2} direction={'row'} sx={{display:'flex', justifyContent:'center'}}>
                         <Button variant="outlined" startIcon={<NewReleasesOutlinedIcon />}
@@ -141,7 +151,11 @@ function SubCategory(){
 
                 {/* dishes menu */}
                 <section id="dishesMenu">
-                    <DishMenu />
+                    {subcat.dishes?.length > 0 ? (
+                        <DishMenu dishes={subcat.dishes} />
+                    ) : (
+                        <NoDish id={subcat.id} />
+                    )}
                 </section>
             </div>
         </div>

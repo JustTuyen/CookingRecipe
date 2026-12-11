@@ -1,17 +1,40 @@
 
 import './css/navbar.css'
 import icon from '../assets/icon.png'
-
+import * as React from 'react'
 //
 import PhoneIcon from '@mui/icons-material/Phone';
 import MailIcon from '@mui/icons-material/Mail';
 import AttributionIcon from '@mui/icons-material/Attribution';
 import LogoDevIcon from '@mui/icons-material/LogoDev';
 //
-import { Typography, Stack, Divider } from '@mui/material';
+import { Typography, Stack, Divider,Link } from '@mui/material';
+import api from '../auth/apiHandler';
 
 
 function Footer(){
+    const [loading, setLoading] = React.useState(true);
+    const [cats, setCat] = React.useState([]);
+
+    React.useEffect(()=>{
+        async function fetchCategories() {
+            try{
+                const {data} = await api.get('category/');
+                setCat(data.results ?? data);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+        }
+
+        fetchCategories();
+    },[]);
+
+    if(loading==true){
+        return <p>Loading...</p>
+    }
+
     return(
         <>
         <div className="w-full bg-[#FEF3E2]">
@@ -23,15 +46,16 @@ function Footer(){
                         <Typography variant='h6'gutterBottom sx={{fontWeight:'bold'}}>
                             Categories:
                         </Typography>
-                        <Typography variant='body1'gutterBottom>
-                            Category #1
-                        </Typography>
-                        <Typography variant='body1'gutterBottom>
-                            Category #1
-                        </Typography>
-                         <Typography variant='body1'gutterBottom>
-                            Category #1
-                        </Typography>
+                        {cats.map((s) =>(
+                            <Link 
+                            underline='hover'
+                            color='black'
+                            sx={{cursor:'pointer'}}
+                            variant='body1' gutterBottom>
+                                {s.name}
+                            </Link>
+                        ))}
+                        
                     </Stack>
 
                     {/* general info */}
@@ -39,15 +63,28 @@ function Footer(){
                         <Typography variant='h6'gutterBottom sx={{fontWeight:'bold'}}>
                             General Information:
                         </Typography>
-                        <Typography variant='body1'gutterBottom>
+                        <Link underline='hover'
+                            color='black'
+                            sx={{cursor:'pointer'}}
+                            variant='body1' gutterBottom
+                            href='/aboutus'>
                             About Us
-                        </Typography>
-                        <Typography variant='body1'gutterBottom>
+                        </Link>
+                        <Link underline='hover'
+                            color='black'
+                            sx={{cursor:'pointer'}}
+                            variant='body1' gutterBottom
+                            href='/policies'
+                            >
                             Privacy Policy
-                        </Typography>
-                        <Typography variant='body1'gutterBottom>
+                        </Link>
+                        <Link underline='hover'
+                            color='black'
+                            sx={{cursor:'pointer'}}
+                            variant='body1' gutterBottom
+                            href='/termofservice'>
                             Terms Of Service
-                        </Typography>
+                        </Link>
                     </Stack>
 
                     {/* contact me */}

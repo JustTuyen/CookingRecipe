@@ -3,6 +3,7 @@ import * as React from 'react';
 //
 import Navbar from "../../components/navbar";
 import DishMenu from '../../components/DishMenu';
+import NoDish from '../../components/NoDish';
 //
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import DiningOutlinedIcon from '@mui/icons-material/DiningOutlined';
@@ -30,6 +31,7 @@ function ChildCategory(){
             try{
                 const {data} = await api.get(`childsubcategory/${childcatId}/`);
                 setChildCat(data.result ?? data);
+                 console.log(data);
             } catch(error){
                 console.log(error);
             } finally{
@@ -53,12 +55,12 @@ function ChildCategory(){
     const breadcrumbs = [
         <Link underline="hover" 
         sx={{fontSize:'14px', color:'#F4AE52'}}
-        key="1" href="/">
+        key="1" href={`/category/${childCat.category_id}`}> 
             {childCat.category_name}
         </Link>,
         <Link underline="hover" key="2"
         sx={{fontSize:'14px', color:'#F4AE52'}}
-        href="/">
+        href={`/subcategory/${childCat.subcategory_id}`}>
             {childCat.subcategory_name}
         </Link>,
         <Typography  key="3" sx={{ fontSize:'24px',color:'#D4621A', fontWeight:'bold' }}>
@@ -70,8 +72,8 @@ function ChildCategory(){
         <Navbar/>
         <div className="min-h-screen w-full flex justify-center">
             <div className="w-full md:w-4/5 flex flex-col gap-2">
-                <section className='p-8'>  
-                    <Stack spacing={2} sx={{alignItems:'center'}}>                        
+                <section className=''>  
+                    <Stack spacing={2} sx={{alignItems:'center',py:2}}>                        
                         {/* navigator */}
                         <Breadcrumbs
                         separator={<NavigateNextIcon fontSize="large" />}
@@ -90,34 +92,42 @@ function ChildCategory(){
                             {childCat.description}
                         </Typography>
                     </Stack>
-                    {childcatId.grandchildcategories ?.length > 0 ? (
-                    <Box sx={{p:2}}>
-                        <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                            <DiningOutlinedIcon/>
-                            <Typography variant='body1' sx={{fontWeight:'bold'}}>
-                                looks for the dish you want based on categorized type:
-                            </Typography>
-                        </Stack>
-                        
-                            <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-2">
-                                {childCat.grandchildcategories?.map((s)=>(
-                                    <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
-                                        <PlayArrowIcon />
-                                        <Link underline="hover" color='black' variant='body1'>{s.name}</Link>
-                                    </Stack>
-                                ))}
-                            </div>
-                        
-                    </Box>
+                    {childCat.grandchildcategories ?.length > 0 ? (
+                        <Box sx={{p:2}}>
+                            <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                <DiningOutlinedIcon/>
+                                <Typography variant='body1' sx={{fontWeight:'bold'}}>
+                                    looks for the dish you want based on categorized type:
+                                </Typography>
+                            </Stack>
+                            
+                                <div className="grid grid-col-2 md:grid-cols-3 lg:grid-cols-4 gap-2 py-2">
+                                    {childCat.grandchildcategories?.map((s)=>(
+                                        <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+                                            <PlayArrowIcon />
+                                            <Link underline="hover" 
+                                            href={`/grandchildcategory/${s.id}`}
+                                            color='black' variant='body1'>{s.name}</Link>
+                                        </Stack>
+                                    ))}
+                                </div>
+                            
+                        </Box>
                     ):(
-                        <div className="no grand childs"></div>
+                        <Box sx={{p:2}}>
+                            <p>no  lower level cats</p>
+                        </Box>
+                        
                     )}
                     
                 </section>
 
-                {/* dishes menu */}
                 <section id="dishesMenu">
-                    <DishMenu dishes={childCat.dishes ?? []} />
+                    {childCat.dishes?.length > 0 ? (
+                        <DishMenu dishes={childCat.dishes} />
+                    ) : (
+                        <NoDish id={childCat.id} />
+                    )}
                 </section>
             </div>
         </div>

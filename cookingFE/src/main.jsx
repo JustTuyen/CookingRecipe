@@ -38,7 +38,7 @@ const router = createBrowserRouter([
   {path:'/subcategory/:subcatId',element:<SubCategory/>},
   {path:'/childcategory/:childcatId',element:<ChildCategory/>},
   {path:'/grandchildcategory/:grandchildId',element:<GrandChildCategory/>},
-  {path:'/dish',element:<DishDetail/>},
+  {path:'/dish/:dishId',element:<DishDetail/>},
   {path:'/dish/media',element:<DishMedia/>},
 
   //
