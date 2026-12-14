@@ -1,7 +1,5 @@
 import * as React from 'react';
 //
-import Dish from '../assets/dish01.webp'
-//
 import Navbar from "../components/navbar";
 import DishGallery from "../components/DishGallary";
 import Review from '../components/Review'
@@ -312,7 +310,7 @@ function DishDetail(){
                         sx={{
                             width: '100%', p:2
                         }}>   
-                            <Stack spacing={1}>
+                            <Stack spacing={1} sx={{py:2}}>
                                 <FormGroup>
                                     <FormControlLabel control={<Switch color="warning" defaultChecked />} label="Keep Screen Awake?" />
                                 </FormGroup>
@@ -320,24 +318,25 @@ function DishDetail(){
                                     Ingredients:
                                 </Typography>
                             </Stack>
+                            <Divider/>
                             <Box sx={{py:2}}>
                             {dish.dish_ingredients?.length > 0 ? (
                                 dish.dish_ingredients.map((ingredient) => (
                                     <Stack key={ingredient.id}
                                     spacing={1} direction={'row'} sx={{alignItems:'center'}}>
                                         <ArrowRightIcon/>
-                                        <Typography variant="body1">
+                                        <Typography variant="h6">
                                             {ingredient.quantity}
                                         </Typography>
-                                        <Typography variant="body1">
+                                        <Typography variant="h6">
                                             {ingredient.ingredient_name}
                                         </Typography>
-                                        <Typography variant="body1">
+                                        <Typography variant="h6">
                                             {ingredient.unit}
                                         </Typography>
                                         <Divider orientation="vertical" variant="middle" flexItem />
                                         {ingredient.note !== "" && (
-                                            <Typography variant="body1" sx={{color:'#C5C1C1'}}>
+                                            <Typography variant="h6" sx={{color:'#C5C1C1'}}>
                                                 ({ingredient.note})
                                             </Typography>
                                         )}
@@ -355,34 +354,38 @@ function DishDetail(){
                         <Box sx={{
                             width: '100%',p:2
                         }}>
-                            <Typography variant="h4" sx={{fontWeight:'bold', color:'black'}}>
+                            <Typography variant="h4" sx={{fontWeight:'bold', color:'black',py:2}}>
                                 Directions:
                             </Typography>
-                        
+                            <Divider/>
                             <Box sx={{py:2}}>
-                                {dish.directions?.length > 0 ? (
-                                    dish.directions.map((direction) => (
-                                    <Stack spacing={1} key={direction.id}>
-                                        <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
-                                            Step {direction.step_number}
-                                        </Typography>
-                                        <Typography variant='h6' gutterBottom sx={{textWrap:'pretty'}}>
-                                            {direction.instruction}
-                                        </Typography>
-                                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
-                                            <Typography variant='h6'sx={{fontWeight:'bold', color:'black'}}>Duration:</Typography>
-                                            <Typography variant='body1'>{direction.duration} (mins)</Typography>
-                                        </Stack>
-                                        <img src={Dish} 
-                                        height={300} width={'100%'}
-                                        alt='category image'/>
-                                    </Stack>
-                                ))
-                                ):(
-                                    <div className="">
-                                        <p>no instruction? please report us about this :( !!!</p>
-                                    </div>
-                                )}
+                                <Stack spacing={4}>
+                                        {dish.directions?.length > 0 ? (
+                                            dish.directions.map((direction) => (
+                                            <Stack spacing={1} key={direction.id}>
+                                                <Typography variant="h6" sx={{fontWeight:'bold', color:'black'}}>
+                                                    Step {direction.step_number}
+                                                </Typography>
+                                                <Typography variant='h6' gutterBottom sx={{textWrap:'pretty'}}>
+                                                    {direction.instruction}
+                                                </Typography>
+                                                <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                                    <Typography variant='h6'sx={{fontWeight:'bold', color:'black'}}>Duration:</Typography>
+                                                    <Typography variant='body1'>{direction.duration} (mins)</Typography>
+                                                </Stack>
+                                                {direction.media?.url && (
+                                                    <img src={direction.media.url} 
+                                                    height={300} width={'100%'}
+                                                    alt='category image'/>
+                                                )}
+                                            </Stack>
+                                    ))
+                                    ):(
+                                        <div className="">
+                                            <p>no instruction? please report us about this :( !!!</p>
+                                        </div>
+                                    )}
+                                </Stack>
                             </Box>
 
                             {/* chef note */}
@@ -428,9 +431,10 @@ function DishDetail(){
                         sx={{
                             width: '100%',p:2,
                         }}>
-                            <Typography variant="h4" sx={{fontWeight:'bold', color:'black',my:2}}>
+                            <Typography variant="h4" sx={{fontWeight:'bold', color:'black',py:2}}>
                                 Nutrition Facts:
                             </Typography>
+                            <Divider/>
                             
                             {/* general stats */}
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-2">

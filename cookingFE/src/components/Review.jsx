@@ -45,7 +45,7 @@ function Review(){
     return(
         <>
         <Box sx={{p:2, width:'100%'}}>
-            <Stack direction={'column'} spacing={1}>
+            <Stack direction={'column'} spacing={1} sx={{py:2}}>
                 <Typography variant="h4" sx={{fontWeight:'bold', color:'black'}}>
                     Reviews
                 </Typography>
@@ -56,6 +56,7 @@ function Review(){
                     about review
                 </Typography>
             </Stack>
+            <Divider/>
 
             <Box sx={{bgcolor:'#FEF3E2', w:'100%', p:2, my:2}}>
                 <Paper elevation={3} sx={{p:2, w:'90%'}}>

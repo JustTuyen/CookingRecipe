@@ -382,7 +382,6 @@ class NutritionFact(models.Model):
     def __str__(self):
         return f"{self.Calories}:{self.created_at}"
 
-
 #tagging for recommendation systems
 class TaggingDish(models.Model):
     tag = models.ForeignKey(

@@ -1,9 +1,9 @@
 from django.shortcuts import render
 from rest_framework import viewsets, permissions
-from .models import Category, SubCategory,Course, ChildSubCategory, Dish,GrandChildCategory, Ingredient, Direction
+from .models import Category, SubCategory,Course, ChildSubCategory, Dish,GrandChildCategory, Ingredient, Direction, DishIngredient
 from .serializers import (CategorySerializer, SubCategorySerializer, IngredientSerializer, DirectionSerializer,CategorySimplifiedSerializer,
-                          PageCategorySerializers,PageSubCategorySerializers
-                          ,PageChildCategorySerializers,PageGrandChildCategorySerializers,
+                          PageCategorySerializers,PageSubCategorySerializers, CreateDishSerializers
+                          ,PageChildCategorySerializers,PageGrandChildCategorySerializers,CreateDishIngredientSerializer,
 DishSerializer,CourseSerializer, ChildSubCategorySerializer,DetailDishSerializer, NutritionFactSerializer)
 #user
 from users.models import User
@@ -48,8 +48,6 @@ class SubCategoryViewSet(viewsets.ModelViewSet):
 
 
 #child of categories page
-
-
 class ChildSubCategoryViewSet(viewsets.ModelViewSet):
     queryset = ChildSubCategory.objects.all().prefetch_related(
         'grandchildcategories','dishes',
@@ -57,8 +55,8 @@ class ChildSubCategoryViewSet(viewsets.ModelViewSet):
     serializer_class = PageChildCategorySerializers
     permission_classes = [permissions.AllowAny]
 
-#grand child of sub categories page
 
+#grand child of sub categories page
 class GrandChildCategoryViewSet(viewsets.ModelViewSet):
     queryset = GrandChildCategory.objects.all().prefetch_related(
         'dishes',
@@ -67,20 +65,10 @@ class GrandChildCategoryViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
-
 # Course
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
-    permission_classes = [permissions.AllowAny]
-
-
-# Dish
-class DishViewSet(viewsets.ModelViewSet):
-    queryset = Dish.objects.all().prefetch_related(
-        "dish_ingredients",'nutritionFacts'
-    )
-    serializer_class = DetailDishSerializer
     permission_classes = [permissions.AllowAny]
 
 
@@ -100,4 +88,19 @@ class DirectionViewSet(viewsets.ModelViewSet):
 class NutritionFactViewSet(viewsets.ModelViewSet):
     queryset = Direction.objects.all()
     serializer_class = NutritionFactSerializer
+    permission_classes = [permissions.AllowAny]
+
+# Dish
+class DishViewSet(viewsets.ModelViewSet):
+    queryset = Dish.objects.all()
+    # .prefetch_related(
+    #     "dish_ingredients",'nutritionFacts'
+    # )
+    serializer_class = DetailDishSerializer
+    permission_classes = [permissions.AllowAny]
+
+#ingredient-dish
+class DishIngredientViewSet(viewsets.ModelViewSet):
+    queryset = DishIngredient.objects.all()
+    serializer_class = CreateDishIngredientSerializer
     permission_classes = [permissions.AllowAny]

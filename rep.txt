@@ -1,0 +1,8 @@
+SECRET_KEy=django-insecure-c+3at*p3osrmr4qqgpfr2(_*72%r-^2aghe(2b)zj*sq8r8x^9
+DEBUG=on
+DATABASE_URL=postgresql://boss:@6202@localhost/cookingv3
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+ALLOWED_HOSTS=127.0.0.1,localhost
+CLOUDINARY_CLOUD_NAME=drgibizst
+CLOUDINARY_API_KEY=161142231877983
+CLOUDINARY_API_SECRET=hP2K_raTqFje6ZwK-h8WtUYtv9g

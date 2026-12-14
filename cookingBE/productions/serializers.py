@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.db.models import ProtectedError
 from django.db import transaction
+from promotions.serializers import DishMedia
 from cores.service import upload_media, delete_cloudinary_asset
 from cores.serializer import MediaSerializer, SimplifiedMediaSerializer
 from .models import (Category,NutritionFact, SubCategory,Course, Dish, Ingredient, DishIngredient, Direction,
@@ -251,7 +252,7 @@ class DishSerializer(serializers.ModelSerializer):
             )
         return instance
 
-
+#
 class CourseSerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
     class Meta:
@@ -280,10 +281,11 @@ class DetailDishIngredientSerializer(serializers.ModelSerializer):
 
 #2 instructions
 class DetailDirectionSerializer(serializers.ModelSerializer):
+    media = SimplifiedMediaSerializer(many=False,read_only=True)
     class Meta:
         model = Direction
         fields = [
-            'id','step_number','duration','instruction',
+            'id','step_number','duration','instruction','media',
         ]
 
         read_only_fields = ['id']
@@ -556,3 +558,131 @@ class PageCategorySerializers(serializers.ModelSerializer):
             'subcategories',
         ]
     read_only_fields = ['id']
+
+####################################################################################
+
+#create dish
+class CreateDishSerializers(serializers.ModelSerializer):
+    image = serializers.ImageField(write_only=True, required=False)
+    alt_text = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    header_image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Dish
+        fields = [
+            'id', 'name', 'description',
+            'user',
+            'chef_note',
+            'cooking_time', 'prep_time', 'total_time',
+            'serving', 'yields', 'difficulty',
+            'status', 'course',
+            'childsubcategory', 'grandsubcategory',
+            'image', 'alt_text', 'header_image',
+        ]
+        read_only_fields = ['id']
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+
+        # On PATCH only some fields are sent, so fall back to the saved values
+        def current(field):
+            if field in attrs:
+                return attrs[field]
+            return getattr(self.instance, field, None) if self.instance else None
+
+        child = current("childsubcategory")
+        grand = current("grandsubcategory")
+
+        if grand is not None:
+            if child is None:
+                raise serializers.ValidationError({
+                    "childsubcategory": "Required when a grandsubcategory is set."
+                })
+            if grand.childsubcategory_id != child.pk:
+                raise serializers.ValidationError({
+                    "grandsubcategory": "This grandsubcategory does not belong to the selected childsubcategory."
+                })
+
+        return attrs
+
+    def get_header_image(self, obj):
+        primary = obj.gallery.filter(is_primary=True).select_related("media").first()
+        if not primary:
+            return None
+        return MediaSerializer(primary.media, context=self.context).data
+
+    @transaction.atomic
+    def create(self, validated_data):
+        image = validated_data.pop("image", None)
+        alt_text = validated_data.pop("alt_text", "")
+
+        dish = super().create(validated_data)
+
+        if image:
+            media = upload_media(image, folder="dishes", alt_text=alt_text)
+            DishMedia.objects.create(
+                dish=dish, media=media, is_primary=True, sort_order=0
+            )
+        return dish
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        image = validated_data.pop("image", None)
+        alt_text = validated_data.pop("alt_text", None)
+
+        instance = super().update(instance, validated_data)
+
+        primary = (
+            DishMedia.objects.filter(dish=instance, is_primary=True)
+            .select_related("media")
+            .first()
+        )
+
+        if image:
+            new_media = upload_media(image, folder="dishes", alt_text=alt_text or "")
+            if primary:
+                old_media = primary.media
+                primary.media = new_media
+                primary.save(update_fields=["media"])
+                transaction.on_commit(lambda: self._cleanup_media(old_media))
+            else:
+                DishMedia.objects.create(
+                    dish=instance, media=new_media, is_primary=True, sort_order=0
+                )
+        elif alt_text is not None and primary:
+            primary.media.alt_text = alt_text
+            primary.media.save(update_fields=["alt_text"])
+
+        return instance
+
+    @staticmethod
+    def _cleanup_media(media):
+        try:
+            media.delete()
+        except ProtectedError:
+            return  # still referenced elsewhere, keep it
+        delete_cloudinary_asset(media)
+
+#create indeigent 
+class CreateDishIngredientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DishIngredient
+        fields = [
+            "id",
+            "ingredient",
+            "quantity",
+            "unit",
+            'dish',
+            "note",
+        ]
+        read_only_fields = ['id']
+        
+    def validate_ingredient(self, ingredient):
+        dish = self.context.get("dish")
+        if dish:
+            qs = DishIngredient.objects.filter(dish=dish, ingredient=ingredient)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError("This ingredient is already in the dish.")
+        return ingredient

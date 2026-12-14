@@ -78,6 +78,14 @@ class BaseReview(models.Model):
         on_delete=models.PROTECT,
     )
 
+    media = models.ForeignKey(
+        Media,
+        on_delete=models.CASCADE,
+        related_name="%(class)s_reviews",
+        null=True,
+        blank=True
+    )
+
     class Meta:
         abstract = True
 
@@ -101,7 +109,6 @@ class CourseReview(BaseReview):
         constraints = [
             models.UniqueConstraint(fields=["user", "course"], name="unique_user_course_review"),
         ]
-
 
 #media library for each model
 class BaseGalleryItem(models.Model):
@@ -129,7 +136,6 @@ class DishMedia(BaseGalleryItem):
             ),
         ]
 
-
 class CourseMedia(BaseGalleryItem):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="gallery")
 
@@ -141,7 +147,6 @@ class CourseMedia(BaseGalleryItem):
             ),
         ]
 
-
 class PostMedia(BaseGalleryItem):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="gallery")
 
@@ -152,8 +157,8 @@ class PostMedia(BaseGalleryItem):
                 fields=["post"], condition=Q(is_primary=True), name="one_primary_per_post"
             ),
         ]
-
-
+####################################################
+#
 class DishReviewMedia(BaseGalleryItem):
     review = models.ForeignKey(DishReview, on_delete=models.CASCADE, related_name="gallery")
 
@@ -162,7 +167,7 @@ class DishReviewMedia(BaseGalleryItem):
             models.UniqueConstraint(fields=["review", "media"], name="unique_dishreview_media"),
         ]
 
-
+#
 class CourseReviewMedia(BaseGalleryItem):
     review = models.ForeignKey(CourseReview, on_delete=models.CASCADE, related_name="gallery")
 

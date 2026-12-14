@@ -1,17 +1,24 @@
 from rest_framework import serializers
 from .models import User, Save,Follow
 
-
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id', 'email', 'birth_date', 
-            'gender','role',
-            'created_at', 'updated_at',
+            'id',
+            'email',
+            'username',
+            'first_name',
+            'last_name',
+            'birth_date',
+            'gender',
+            'role',
+            'badge',
+            'created_at',
+            'updated_at',
             'status'
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['id','created_at', 'updated_at']
 
 class SaveSerializer(serializers.ModelSerializer):
     class Meta:
