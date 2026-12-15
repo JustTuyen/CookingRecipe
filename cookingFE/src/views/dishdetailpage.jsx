@@ -48,27 +48,54 @@ function DishDetail(){
     
     const value = 3.5;
 
+   const { dishId } = useParams();
     const [loading, setLoading] = React.useState(true);
-    const {dishId} = useParams();
     const [dish, setDish] = React.useState(null);
+    const [dishThumbnails, setDishThumbnails] = React.useState([]);
 
-    React.useEffect(()=>{
-        async function fetchDishDetail() {
-            try{
-                const {data} = await api.get(`dish/${dishId}`);
+    React.useEffect(() => {
+        let cancelled = false;
+
+        async function fetchAll() {
+            setLoading(true);
+
+            const [dishRes, thumbRes] = await Promise.allSettled([
+                api.get(`dish/${dishId}/`),
+                api.get(`dish-gallery/thumbnail/${dishId}/`),
+            ]);
+
+            if (cancelled) return;
+
+            if (dishRes.status === 'fulfilled') {
+                const { data } = dishRes.value;
                 setDish(data.results ?? data);
-            } catch(error){
-                console.log(error);
-            } finally{
-                setLoading(false);
+            } else {
+                console.log('dish error:', dishRes.reason?.response ?? dishRes.reason);
             }
+
+            if (thumbRes.status === 'fulfilled') {
+                const { data } = thumbRes.value;
+                setDishThumbnails(data.results ?? data);
+            } else {
+                console.log('thumbnail error:', thumbRes.reason?.response ?? thumbRes.reason);
+            }
+
+            setLoading(false);
         }
 
-        fetchDishDetail();
-    },[dishId]);
+        fetchAll();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [dishId]);
 
     if(loading==true){
         return <p>Loading...</p>
+    }
+
+    if (!dish) {
+        return <p>Không tìm thấy món ăn</p>;
     }
 
     const breadcrumbs = [
@@ -228,8 +255,15 @@ function DishDetail(){
                             </Box>
                         </Stack>
 
-                        {/* image gallary */}
-                        <DishGallery/>
+                        {/* image gallery*/}
+                        {dishThumbnails !== null ?(
+                            <DishGallery dishThumbnails={dishThumbnails} />
+                        ):(
+                            <div className="">
+                                <p>no gallery</p>
+                            </div>
+                        )} 
+
                         
                         {/* timer and servings */}
                         <Box 
@@ -601,7 +635,13 @@ function DishDetail(){
 
                     {/* comments */}
                     <section id='reviewSection'>
-                        <Review/>
+                        {dish.reviews?.length > 0 ? (
+                            <Review reviews={dish.reviews}/>
+                        ):(
+                           <div className="">
+                                <p>no comment</p>
+                           </div> 
+                        )}
                     </section>
 
                 </div> 

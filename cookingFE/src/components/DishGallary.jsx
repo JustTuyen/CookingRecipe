@@ -1,6 +1,5 @@
 
-import { Button, Grid, IconButton } from '@mui/material';
-import Dish from '../assets/dish01.webp'
+import { Button } from '@mui/material';
 //
 import './css/navbar.css'
 //
@@ -140,32 +139,48 @@ import Box from '@mui/material/Box';
 
 // export default DishGallery;
 
-function DishGallery(){
-    return(
-        <>
-        <Box sx={{p:2, flexDirection:'column'}}>
-            <img src={Dish} 
-                height={300} 
-                width={'100%'}
-                alt='dish image'
-            />
+export default function DishGallery({ dishThumbnails = [] }) {
+    const dishId = dishThumbnails[0]?.dish;
+    const primary = dishThumbnails.find((i) => i.is_primary);
+    const others = dishThumbnails.filter((i) => !i.is_primary);
+
+    return (
+        <Box sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
+            {primary ? (
+                <img
+                    src={primary.media.url}
+                    alt={primary.media.alt_text}
+                    height={300}
+                    width="100%"
+                    style={{ objectFit: 'cover' }}
+                />
+            ) : (
+                <p>No primary image</p>
+            )}
+
             <div className='grid grid-cols-4 gap-2 py-2'>
-                    {/* more or add btns */}
-                    <button className='border-2 border-[#D4621A] rounded-md'>
-                        <CameraAltIcon color='warning'/>
-                    </button>
-                    {/* mini pics, take 3 */}
-                    <img src={Dish} 
-                        height={150} 
-                        width={200}
-                        alt='dish-show'
-                    />  
-                    
+                <Button
+                href={`/dish/media/${dishId}`}
+                variant='outlined'
+                sx={{bgcolor:'transparent', border:'2px solid #D4621A'}}
+                >
+                    <CameraAltIcon color="warning" />
+                </Button>
+
+                {others.map((i) => (
+                    <img
+                        key={i.id}
+                        src={i.media.url}
+                        alt={i.media.alt_text}
+                        className="h-30 w-50 object-cover rounded-md"
+                    />
+                ))}
             </div>
 
+            {others.length === 0 && (
+                <p className="text-sm text-gray-500">No other thumbnails</p>
+            )}
         </Box>
-        </>
-    )
+    );
 }
 
-export default DishGallery;

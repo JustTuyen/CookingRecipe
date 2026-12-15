@@ -115,7 +115,7 @@ class CardBaseCommentSerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
     fullname = serializers.SerializerMethodField()
     media = SimplifiedMediaSerializer(many=False,read_only=True)
-    
+    user_badge = serializers.CharField(source="user.badge", read_only=True)
     class Meta:
         model = BaseReview
         fields = [
@@ -126,6 +126,7 @@ class CardBaseCommentSerializer(serializers.ModelSerializer):
             'comment',
             'created_at',
             'status_name',
+            'user_badge'
         ]
         read_only_fields = ['id','created_at']
    
@@ -143,13 +144,22 @@ class DishReviewSerializer(BaseReviewSerializer):
         review = super().create(validated_data)
 
         if review.media:
+            last_media = DishMedia.objects.filter(
+                dish = review.dish
+            ).order_by('-sort_order').first()
+
+            next_sort_order = (
+                last_media.sort_order + 1
+                if last_media else 0
+            )
+
             DishMedia.objects.get_or_create(
                 dish = review.dish,
                 media = review.media,
                 
                 defaults={
                     'is_primary': False,
-                    'sort_order': 999
+                    'sort_order': next_sort_order
                 }
             )
         return review
@@ -159,6 +169,10 @@ class CardDishReviewSerializer(CardBaseCommentSerializer):
     class Meta(CardBaseCommentSerializer.Meta):
             model = DishReview
             fields = CardBaseCommentSerializer.Meta.fields + ['dish']
+
+
+
+
 
 #course
 class CourseReviewSerializer(BaseReviewSerializer):
@@ -181,6 +195,12 @@ class CourseReviewSerializer(BaseReviewSerializer):
                 )
             return review
 
+
+
+
+
+
+#######################################################################################
 #IMAGE GALLARY
 class BaseImageGallerySerializer(serializers.ModelSerializer):
     # image = serializers.ImageField(write_only=True, required=False)

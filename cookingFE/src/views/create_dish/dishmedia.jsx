@@ -1,4 +1,3 @@
-import Dish from '../../assets/dish01.webp'
 //
 import * as React from 'react'
 import Footer from "../../components/Footer";
@@ -11,6 +10,7 @@ import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
 import StarIcon from '@mui/icons-material/Star';
+import CheckIcon from '@mui/icons-material/Check';
 //
 import { Stack, Typography, Box, Rating, Button,IconButton } from '@mui/material';
 import Divider from '@mui/material/Divider';
@@ -22,8 +22,16 @@ import Avatar from '@mui/material/Avatar';
 import Chip from '@mui/material/Chip';
 import Modal from '@mui/material/Modal';
 import TextareaAutosize from '@mui/material/TextareaAutosize';
+import { useParams } from 'react-router';
+import api from '../../auth/apiHandler';
 
 //
+const badgeIcons = {
+    chef: <LocalDiningIcon color="warning" />,
+    critic: <CheckIcon color="warning" />,
+    normie: <PersonOutlinedIcon color="warning" />,
+};
+
 const labels = {
     0.5: 'Useless',
     1: 'Useless+',
@@ -56,6 +64,31 @@ function DishMedia(){
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+
+    const [reviews, setReviewGallery] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+
+    const {dishId} = useParams();
+    React.useEffect(()=>{
+        async function fetchDishGallery(){
+            try{
+                const {data} = await api.get(`dish-review/media/${dishId}/`)
+                setReviewGallery(data.results ?? data);
+                console.log(data)
+            } catch(error){
+                console.log(error)
+            }finally{
+                setLoading(false)
+            }
+        }
+
+        fetchDishGallery()
+    },[dishId])
+
+
+    if(loading){
+        return <p className="">no images</p>
+    }
 
     return(
         
@@ -101,7 +134,6 @@ function DishMedia(){
                                     value={value}
                                     readOnly
                                     size='large'
-                                    precision={0.5}
                                     emptyIcon={<StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />}
                                     />
                                 <Typography variant='body2'>({labels[value]} out of 10)</Typography>
@@ -215,7 +247,7 @@ function DishMedia(){
                             </Stack>
                             <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                                 <Typography variant='body1'  sx={{fontWeight:'bold'}}>Rating:</Typography>
-                                <Rating name="half-rating" defaultValue={2.5} precision={0.5} />
+                                <Rating name="half-rating" defaultValue={5} />
                             </Stack>
                             <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                                 <Typography variant='body1'  sx={{fontWeight:'bold'}}>Media:</Typography>
@@ -268,7 +300,8 @@ function DishMedia(){
                 </Box>
 
                 {/* media #1 */}
-                <Stack sx={{p:2}}>
+                <Stack sx={{p:2}} spacing={4}>
+                    {reviews.map((review, index)=>(
                     <Card
                     elevation={3}
                         sx={{
@@ -281,8 +314,8 @@ function DishMedia(){
                         <Box sx={{ display: 'flex', flexDirection: 'column', p:2 }}>
                             <Stack direction={'row'} sx={{justifyContent:'space-between', alignItems:'center'}}>
                                 <CardHeader
-                                    title="#1"
-                                    subheader="of 22"
+                                    title={index+1}
+                                    subheader={`of ${reviews.length}`}
                                 />
                                 <IconButton
                                 >
@@ -292,9 +325,10 @@ function DishMedia(){
                             <Divider orientation="vertical" variant="middle" flexItem />
                             <CardMedia
                                 component="img"
-                                sx={{maxHeight:400, maxWidth:500, objectPosition:'center', objectFit:'contain'}}
-                                image={Dish}
-                                alt="dish media"
+                                sx={{height:400, width:500,
+                                    objectPosition:'center', objectFit:'contain'}}
+                                image={review.media?.url}
+                                alt={review.media?.alt_text}
                             />
                         </Box>
                         <Divider orientation="vertical" variant="middle" flexItem />
@@ -311,29 +345,37 @@ function DishMedia(){
                                 <Avatar sx={{bgcolor:'#D4621A'}}>
                                     <PersonOutlinedIcon sx={{color:'white'}}/>
                                 </Avatar>
-                                <Typography variant='h6'>Photo by #Username</Typography>
+                                <Typography variant='h6'>Photo by {review.fullname}</Typography>
                             </Stack>
 
                             <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
                                 {/* chip of user */}
-                                <Chip size='large' color="warning" icon={<LocalDiningIcon color='warning' />} 
-                                label="chef" variant="outlined" 
-                                sx={{color:'#D4621A'}}/>
+                                {review.user_badge && (
+                                    <Chip
+                                        size="medium"
+                                        icon={badgeIcons[review.user_badge] || <PersonOutlinedIcon />}
+                                        label={review.user_badge}
+                                        variant="outlined"
+                                        sx={{ color: '#D4621A' }}
+                                    />
+                                )}
                             </Stack>
+
                             <Divider/>
                             <Stack direction={'row'} spacing={2} sx={{alignItems:'center'}}>
-                                <Rating name="half-rating" defaultValue={2.5} precision={0.5} readOnly/>
+                                <Rating name="rating" value={review.rating} readOnly/>
                                 <Typography variant='body2' sx={{color:'#808080'}}>
-                                - 21/12/2026
+                                - {review.created_at}
                                 </Typography>
                             </Stack>
                             <Box>
                                 <Typography variant='body2' gutterBottom sx={{textWrap:'pretty', color:"#2A1A0E"}}>
-                                    My own family recipe for Lokshen Kugel, offers to substitute plumped golden raisons for the pineapple, deletes the sugar and flour, adds 1 can of sweetened evaporated milk and a sprinkle of sweet paprika for coloring on the top. It was delicious!. I would also consider other fruit: rehydrated cranberries in addition to the raisons. As I did not try the recipe as stated, I will give it only 4 stars-- it probably is delicious, but I didn't try it exactly the stated way. But why the flour??
+                                    {review.comment}
                                 </Typography>
                             </Box>
                         </Box>
                     </Card>
+                ))}
                 </Stack>
                 <Box sx={{display:'flex', justifyContent:'center',p:2}}> 
                     <Pagination size='large' count={10} color="warning" />

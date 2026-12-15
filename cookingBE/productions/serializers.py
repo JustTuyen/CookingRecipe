@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.db.models import ProtectedError
 from django.db import transaction
-from promotions.serializers import DishMedia
+from promotions.serializers import DishMedia, CardDishReviewSerializer,DishReviewSerializer, DishGallerySerializer
 from cores.service import upload_media, delete_cloudinary_asset
 from cores.serializer import MediaSerializer, SimplifiedMediaSerializer
 from .models import (Category,NutritionFact, SubCategory,Course, Dish, Ingredient, DishIngredient, Direction,
@@ -332,7 +332,9 @@ class DetailDishSerializer(serializers.ModelSerializer):
         read_only=True
     )   
     fullname = serializers.SerializerMethodField()
-
+    #comment
+    reviews = CardDishReviewSerializer(many=True,read_only=True)
+    gallery = DishGallerySerializer(many=True,read_only=True)
     class Meta:
         model = Dish
         fields = [
@@ -347,7 +349,9 @@ class DetailDishSerializer(serializers.ModelSerializer):
             'category_name',
             'subcategory_name',
             "dish_ingredients",
-            'nutritionFacts' 
+            'nutritionFacts' ,
+            'reviews',
+            'gallery'
         ]
         read_only_fields = ['id','created_at', 'updated_at']
 

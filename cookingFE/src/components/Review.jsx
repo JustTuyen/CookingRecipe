@@ -34,13 +34,8 @@ const labels = {
     5: 'Excellent+',
 };
 
-function Review(){
+function Review({reviews = []}){
     const value = 3.5;
-    const [age, setAge] = React.useState('');
-
-    const handleChange = (event) => {
-        setAge(event.target.value);
-    };
     
     return(
         <>
@@ -235,62 +230,41 @@ function Review(){
                     </select>       
                 </Stack>
                 <Stack direction={'column'} spacing={3} sx={{my:2}}>
-                    
-                    <Card elevation={3}>
-                        <Stack direction={'row'} spacing={2} sx={{p:1,alignItems:'center'}} >
-                            <Avatar sx={{ bgcolor: '#D4621A' }} aria-label="recipe">
-                                <PersonOutlinedIcon/>
-                            </Avatar>
-                            <Typography variant='body1' sx={{fontWeight:'bold'}}>
-                                HappyNori5030
-                            </Typography>
-                            <Chip size='large' color="warning" icon={<LocalDiningIcon color='warning' />} 
-                            label="chef" variant="outlined" 
-                            sx={{color:'#D4621A'}}/>
-                        </Stack>
-                        <Divider/>
-                        <Stack direction={'row'} spacing={2} sx={{p:2,alignItems:'center'}}>
-                            <Rating name="half-rating" defaultValue={2.5} precision={0.5} readOnly/>
-                            <Typography variant='body2' sx={{color:'#808080'}}>
-                                HappyNori5030
-                            </Typography>
-                        </Stack>
-                        <Box sx={{px:2, pb:4}}>
-                            <Typography variant='body2' gutterBottom sx={{textWrap:'pretty', color:"#2A1A0E"}}>
-                                My own family recipe for Lokshen Kugel, offers to substitute plumped golden raisons for the pineapple, deletes the sugar and flour, adds 1 can of sweetened evaporated milk and a sprinkle of sweet paprika for coloring on the top. It was delicious!. I would also consider other fruit: rehydrated cranberries in addition to the raisons. As I did not try the recipe as stated, I will give it only 4 stars-- it probably is delicious, but I didn't try it exactly the stated way. But why the flour??
-                            </Typography>
-                        </Box>
-                        
-                        
-
-
-                    </Card>
-
-                    <Card elevation={3}>
-                        <Stack direction={'row'} spacing={2} sx={{p:1,alignItems:'center'}} >
-                            <Avatar sx={{ bgcolor: '#D4621A' }} aria-label="recipe">
-                                <PersonOutlinedIcon/>
-                            </Avatar>
-                            <Typography variant='body1' sx={{fontWeight:'bold'}}>
-                                HappyNori5030
-                            </Typography>
-                            <Chip size='large' color="warning" icon={<CheckIcon color='warning' />} 
-                            label="critic" variant="outlined" 
-                            sx={{color:'#D4621A'}}/>
-                        </Stack>
-                        <Divider/>
-                        <Stack direction={'row'} spacing={2} sx={{p:2,alignItems:'center'}}>
-                            <Rating name="half-rating" defaultValue={2.5} precision={0.5} readOnly/>
-                            <Typography variant='body2' sx={{color:'#808080'}}>
-                                HappyNori5030
-                            </Typography>
-                        </Stack>
-                        <Box sx={{px:2, pb:4}}>
-                            <Typography variant='body2' gutterBottom sx={{textWrap:'pretty', color:"#2A1A0E"}}>
-                                My own family recipe for Lokshen Kugel, offers to substitute plumped golden raisons for the pineapple, deletes the sugar and flour, adds 1 can of sweetened evaporated milk and a sprinkle of sweet paprika for coloring on the top. It was delicious!. I would also consider other fruit: rehydrated cranberries in addition to the raisons. As I did not try the recipe as stated, I will give it only 4 stars-- it probably is delicious, but I didn't try it exactly the stated way. But why the flour??
-                            </Typography>
-                        </Box>
-                    </Card>
+                    {reviews.map((review) => (
+                        <Card elevation={3}>
+                            <Stack direction={'row'} spacing={2} sx={{p:1,alignItems:'center'}} >
+                                <Avatar sx={{ bgcolor: '#D4621A' }} aria-label="recipe">
+                                    <PersonOutlinedIcon/>
+                                </Avatar>
+                                <Typography variant='body1' sx={{fontWeight:'bold'}}>
+                                    {review.fullname}
+                                </Typography>
+                                <Chip size='large' color="warning" icon={<LocalDiningIcon color='warning' />} 
+                                label="chef" variant="outlined" 
+                                sx={{color:'#D4621A'}}/>
+                            </Stack>
+                            <Divider/>
+                            <Stack direction={'row'} spacing={2} sx={{p:2,alignItems:'center'}}>
+                                <Rating name="half-rating" defaultValue={review.rating} precision={0.5} readOnly/>
+                                <Divider orientation="vertical" variant="middle" flexItem />
+                                <Typography variant='body2' sx={{color:'#808080'}}>
+                                    {review.created_at}
+                                </Typography>
+                            </Stack>
+                            <Box sx={{px:2, pb:4}}>
+                                <Typography variant='body2' gutterBottom sx={{textWrap:'pretty', color:"#2A1A0E"}}>
+                                    {review.comment}
+                                </Typography>
+                            </Box >
+                            {review.media?.url && (
+                                <Box  sx={{px:2, pb:4}}>
+                                    <img src={review.media.url} 
+                                    className='max-h-50 max-w-50'
+                                    alt={review.media.alt_text}/>
+                                </Box>
+                            )}
+                        </Card>
+                    ))}
 
                 </Stack>
                 <Box sx={{display:'flex', justifyContent:'center', p:4}}>
