@@ -1,8 +1,9 @@
 from rest_framework import serializers
-from .models import Banner, Post, BaseReview, DishReview, CourseReview, DishMedia, BaseGalleryItem
+from .models import Banner, Post, BaseReview, DishReview, CourseReview, DishMedia, PostMedia
 from cores.serializer import MediaSerializer,SimplifiedMediaSerializer
 from cores.service import upload_media, delete_cloudinary_asset
 from django.db.models import ProtectedError
+from django.db import transaction
 
 
 #
@@ -52,13 +53,16 @@ class BannerSerializer(serializers.ModelSerializer):
 
 #    
 class PostSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
     class Meta:
         model = Post
         fields = [
             'id', 'title', 'context', 'created_at', 'updated_at',
-            'status','media'
+            'status','status_name',
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['id','created_at', 'updated_at']
+
+    
 
 #comment 
 class BaseReviewSerializer(serializers.ModelSerializer):
@@ -110,7 +114,7 @@ class BaseReviewSerializer(serializers.ModelSerializer):
 
         return instance
 
-###
+################################################################################
 class CardBaseCommentSerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
     fullname = serializers.SerializerMethodField()
@@ -135,6 +139,7 @@ class CardBaseCommentSerializer(serializers.ModelSerializer):
             return f"{obj.user.first_name} {obj.user.last_name}".strip()
         return None
 
+# review for dish
 #dish
 class DishReviewSerializer(BaseReviewSerializer):
     class Meta(BaseReviewSerializer.Meta):
@@ -170,10 +175,7 @@ class CardDishReviewSerializer(CardBaseCommentSerializer):
             model = DishReview
             fields = CardBaseCommentSerializer.Meta.fields + ['dish']
 
-
-
-
-
+######################
 #course
 class CourseReviewSerializer(BaseReviewSerializer):
     class Meta(BaseReviewSerializer.Meta):
@@ -194,9 +196,6 @@ class CourseReviewSerializer(BaseReviewSerializer):
                     }
                 )
             return review
-
-
-
 
 
 
@@ -223,3 +222,94 @@ class DishGallerySerializer(BaseImageGallerySerializer):
         model = DishMedia
         fields = BaseImageGallerySerializer.Meta.fields + ['dish']
 
+###############################################################################
+
+class CreatePostSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(write_only=True, required=False)
+    alt_text = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    header_image = serializers.SerializerMethodField()
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    subcategory_name = serializers.CharField(source="subcategory.name", read_only=True)
+    class Meta:
+        model = Post
+        fields = [
+            'id', 'title', 'context', 'created_at', 'updated_at',
+            'status','status_name',
+            'image','header_image','alt_text',
+            'subcategory_name','subcategory'
+        ]
+        read_only_fields = ['id','created_at', 'updated_at']
+
+    def get_header_image(self, obj):
+        primary = obj.gallery.filter(is_primary=True).select_related("media").first()
+        if not primary:
+            return None
+        return MediaSerializer(primary.media, context=self.context).data
+
+    @transaction.atomic
+    def create(self, validated_data):
+        image = validated_data.pop("image", None)
+        alt_text = validated_data.pop("alt_text", "")
+
+        post = super().create(validated_data)
+
+        if image:
+            media = upload_media(image, folder="posts", alt_text=alt_text)
+            PostMedia.objects.create(
+                post=post, media=media, is_primary=True, sort_order=0
+            )
+        return post
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        image = validated_data.pop("image", None)
+        alt_text = validated_data.pop("alt_text", None)
+
+        instance = super().update(instance, validated_data)
+
+        primary = (
+            PostMedia.objects.filter(post=instance, is_primary=True)
+            .select_related("media")
+            .first()
+        )
+
+        if image:
+            new_media = upload_media(image, folder="posts", alt_text=alt_text or "")
+            if primary:
+                old_media = primary.media
+                primary.media = new_media
+                primary.save(update_fields=["media"])
+                transaction.on_commit(lambda: self._cleanup_media(old_media))
+            else:
+                PostMedia.objects.create(
+                    post=instance, media=new_media, is_primary=True, sort_order=0
+                )
+        elif alt_text is not None and primary:
+            primary.media.alt_text = alt_text
+            primary.media.save(update_fields=["alt_text"])
+
+        return instance
+
+    @staticmethod
+    def _cleanup_media(media):
+        try:
+            media.delete()
+        except ProtectedError:
+            return  # still referenced elsewhere, keep it
+        delete_cloudinary_asset(media)
+    
+class CardPostSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    subcategory_name = serializers.CharField(source="subcategory.name", read_only=True)
+    media = SimplifiedMediaSerializer(many=True, read_only=True)
+    class Meta:
+            model = Post
+            fields = [
+                'id', 'title', 'context',
+                'status_name',
+                'media',
+                'subcategory_name'
+            ]
+            read_only_fields = ['id']
+    
+    

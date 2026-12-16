@@ -2,7 +2,7 @@ from django.db import models
 from cores.models import Media, Status
 from django.core.validators import MinValueValidator, MaxValueValidator
 from users.models import User
-from productions.models import Dish, Course
+from productions.models import Dish, Course, SubCategory
 from django.db.models import Q
 # Create your models here.
 
@@ -33,11 +33,27 @@ class Banner(models.Model):
     def __str__(self):
         return f"{self.name}"
 
+#update post
+#has a category_id for better sorting
+#media one to many image gallery
+#need to show expire date for hide when its old new?
+
 class Post(models.Model):
     title = models.CharField(max_length=255,unique=True)
-    context = models.CharField(max_length=2000)
+    #update maxchar from 2000 to 10000
+    context = models.TextField(max_length=10000)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    subcategory = models.ForeignKey(
+        SubCategory,
+        on_delete=models.PROTECT,
+        related_name='posts',
+        null=True,
+        blank=True
+
+    )
+
     status = models.ForeignKey(
         Status,
         on_delete=models.PROTECT,
@@ -110,6 +126,8 @@ class CourseReview(BaseReview):
             models.UniqueConstraint(fields=["user", "course"], name="unique_user_course_review"),
         ]
 
+
+############################################################################
 #media library for each model
 class BaseGalleryItem(models.Model):
     media = models.ForeignKey(
@@ -157,8 +175,9 @@ class PostMedia(BaseGalleryItem):
                 fields=["post"], condition=Q(is_primary=True), name="one_primary_per_post"
             ),
         ]
-####################################################
-#
+
+#damn knda forgot about this
+#for image Gallery of dish
 class DishReviewMedia(BaseGalleryItem):
     review = models.ForeignKey(DishReview, on_delete=models.CASCADE, related_name="gallery")
 
@@ -167,7 +186,15 @@ class DishReviewMedia(BaseGalleryItem):
             models.UniqueConstraint(fields=["review", "media"], name="unique_dishreview_media"),
         ]
 
-#
+#for post
+class PostMediaGallery(BaseGalleryItem):
+    post = models.ForeignKey(PostMedia, on_delete=models.CASCADE, related_name="gallery")
+    class Meta(BaseGalleryItem.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["post", "media"], name="unique_posts_media"),
+        ]
+
+##for image Gallery of dish
 class CourseReviewMedia(BaseGalleryItem):
     review = models.ForeignKey(CourseReview, on_delete=models.CASCADE, related_name="gallery")
 

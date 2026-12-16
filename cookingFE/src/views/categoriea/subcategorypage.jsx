@@ -72,10 +72,12 @@ function SubCategory(){
                 <section className=''>  
                     <Stack spacing={2} sx={{alignItems:'center'}}>  
                         {/* cat image */}
-                        <img src={subcat.media.url} 
-                        height={300} width={'100%'}
-                        alt={subcat.media.alt_text} />
-                        
+                        {subcat.media?.url !== null && (
+                            <img src={subcat.media?.url} 
+                            height={300} width={'100%'}
+                            alt={subcat.media?.alt_text} />
+                        )}
+
                         {/* navigator */}
                         <Breadcrumbs
                         sx={{p:2}}

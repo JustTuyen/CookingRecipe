@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.db.models import ProtectedError
 from django.db import transaction
-from promotions.serializers import DishMedia, CardDishReviewSerializer,DishReviewSerializer, DishGallerySerializer
+from promotions.serializers import DishMedia, CardDishReviewSerializer,DishReviewSerializer, DishGallerySerializer, CardPostSerializer
 from cores.service import upload_media, delete_cloudinary_asset
 from cores.serializer import MediaSerializer, SimplifiedMediaSerializer
 from .models import (Category,NutritionFact, SubCategory,Course, Dish, Ingredient, DishIngredient, Direction,
@@ -540,6 +540,9 @@ class PageSubCategorySerializers(serializers.ModelSerializer):
     category_id = serializers.CharField(source="category.id", read_only=True)
     childsubcategories = ListingChildCatSerializers(many=True, read_only=True)
     media = SimplifiedMediaSerializer(many=False,read_only=True)
+    #
+    posts = CardPostSerializer(many=True,read_only=True)
+    #
     class Meta:
         model = Category
         fields = [
@@ -549,6 +552,7 @@ class PageSubCategorySerializers(serializers.ModelSerializer):
             'childsubcategories',
             'dishes',
             'media',
+            'posts'
         ]
         read_only_fields = ['id']
 
@@ -584,7 +588,7 @@ class CreateDishSerializers(serializers.ModelSerializer):
             'image', 'alt_text', 'header_image',
         ]
         read_only_fields = ['id']
-
+    #check subcategory
     def validate(self, attrs):
         attrs = super().validate(attrs)
 

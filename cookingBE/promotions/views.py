@@ -1,7 +1,8 @@
 from django.shortcuts import render
 from rest_framework import viewsets, permissions
 from .models import Banner, Post, DishReview, CourseReview, DishMedia
-from .serializers import BannerSerializer, PostSerializer, DishReviewSerializer, CourseReviewSerializer, CardDishReviewSerializer, DishGallerySerializer
+from .serializers import (BannerSerializer, PostSerializer, DishReviewSerializer, CourseReviewSerializer, 
+                          CardDishReviewSerializer, DishGallerySerializer, CreatePostSerializer)
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -13,7 +14,7 @@ class BannerViewSet(viewsets.ModelViewSet):
 
 class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.all()
-    serializer_class = PostSerializer
+    serializer_class = CreatePostSerializer
     permission_classes = [permissions.AllowAny]
 
 

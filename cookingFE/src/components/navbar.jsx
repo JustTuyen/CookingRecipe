@@ -223,6 +223,13 @@ function Navbar(){
                         </Stack>
                     </Box>
                 </Stack>
+
+                
+                {/* normal category for dish is to subcategory -> lower subucat
+                category for post is to PostSubCategory
+                a bit messy */}
+
+
                 <Grid
                     spacing={2}
                     container
@@ -266,8 +273,14 @@ function Navbar(){
                                 <MenuItem
                                     onClick={handleClose}
                                 >
-                                    <Link underline='none'
-                                    color='warning' href={`/subcategory/${x.id}`}>{x.name}</Link>
+                                    {x.id !== 9 ? (
+                                        <Link underline='none'
+                                        color='warning' href={`/subcategory/${x.id}`}>{x.name}</Link>
+                                    ):(
+                                        <Link underline='none'
+                                            color='warning' href={`/post/${x.id}`}>{x.name}
+                                        </Link>
+                                    )}
                                 </MenuItem>
                             </MenuList>
                             ))}
