@@ -39,12 +39,17 @@ class Banner(models.Model):
 #need to show expire date for hide when its old new?
 
 class Post(models.Model):
+    #no user for post author is ehhh
+    #add constriction only user_role = admin can do this
+
     title = models.CharField(max_length=255,unique=True)
     #update maxchar from 2000 to 10000
     context = models.TextField(max_length=10000)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    #view-count
+    view_count = models.PositiveIntegerField(default=0)
+    ##
     subcategory = models.ForeignKey(
         SubCategory,
         on_delete=models.PROTECT,

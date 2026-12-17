@@ -1,10 +1,12 @@
 from django.shortcuts import render
 from rest_framework import viewsets, permissions
 from .models import Banner, Post, DishReview, CourseReview, DishMedia
-from .serializers import (BannerSerializer, PostSerializer, DishReviewSerializer, CourseReviewSerializer, 
-                          CardDishReviewSerializer, DishGallerySerializer, CreatePostSerializer)
+from .serializers import (BannerSerializer, PostSerializer, DishReviewSerializer, CourseReviewSerializer,
+    PostDetailSerializer,
+    CardDishReviewSerializer, DishGallerySerializer, CreatePostSerializer)
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.db.models import F
 
 # Create your views here.
 class BannerViewSet(viewsets.ModelViewSet):
@@ -14,8 +16,15 @@ class BannerViewSet(viewsets.ModelViewSet):
 
 class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.all()
-    serializer_class = CreatePostSerializer
+    serializer_class = PostDetailSerializer
     permission_classes = [permissions.AllowAny]
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        Post.objects.filter(pk=instance.pk).update(view_count=F('view_count')+1)
+        instance = self.get_queryset().get(pk=instance.pk)
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
 
 #comments

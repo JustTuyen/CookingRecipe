@@ -223,7 +223,7 @@ class DishGallerySerializer(BaseImageGallerySerializer):
         fields = BaseImageGallerySerializer.Meta.fields + ['dish']
 
 ###############################################################################
-
+#POST
 class CreatePostSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(write_only=True, required=False)
     alt_text = serializers.CharField(write_only=True, required=False, allow_blank=True)
@@ -298,7 +298,7 @@ class CreatePostSerializer(serializers.ModelSerializer):
             return  # still referenced elsewhere, keep it
         delete_cloudinary_asset(media)
     
-class CardPostSerializer(serializers.ModelSerializer):
+class ListingPostSerializer(serializers.ModelSerializer):
     status_name = serializers.CharField(source="status.name", read_only=True)
     subcategory_name = serializers.CharField(source="subcategory.name", read_only=True)
     media = SimplifiedMediaSerializer(many=True, read_only=True)
@@ -308,8 +308,27 @@ class CardPostSerializer(serializers.ModelSerializer):
                 'id', 'title', 'context',
                 'status_name',
                 'media',
-                'subcategory_name'
+                'subcategory_name',
+                'view_count',
             ]
             read_only_fields = ['id']
     
-    
+#how to make a post that has section of artical then image? 
+#add section model to post like each section has context and image(one to one || one to many)?
+#let just stick to post context and and array image
+class PostDetailSerializer(serializers.ModelSerializer):
+    status_name = serializers.CharField(source="status.name", read_only=True)
+    subcategory_name = serializers.CharField(source="subcategory.name", read_only=True)
+    media = SimplifiedMediaSerializer(many=True, read_only=True)
+    class Meta:
+        model = Post
+        fields = [
+            'id', 'title', 
+            'context',
+            'status_name',
+            'media',
+            'subcategory',
+            'subcategory_name',
+            'created_at',
+        ]
+        read_only_fields = ['id']
