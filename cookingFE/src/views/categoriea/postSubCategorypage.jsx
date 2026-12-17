@@ -144,12 +144,12 @@ function PostSubCategory(){
                                     <CardMedia
                                     component="img"
                                         height="140"
-                                        image={post.media?.url}
-                                        alt={post.media?.alt_text}
+                                        image={post.media?.[0]?.url || '/default-image.jpg'}
+                                        alt={post.media?.[0]?.alt_text || post.title}
                                     />
                                     <CardContent sx={{p:2}}>
-                                    <Typography gutterBottom variant="body1"
-                                     component="div">
+                                        <Typography gutterBottom variant="body1"
+                                        component="div">
                                             {post.subcategory_name}
                                         </Typography>
                                         <Typography variant="h6" sx={{ color: 'black', fontWeight:'bold' }}>

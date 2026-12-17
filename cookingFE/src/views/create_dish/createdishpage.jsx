@@ -24,6 +24,7 @@ import StepLabel from '@mui/material/StepLabel';
 import IconButton from '@mui/material/IconButton';
 import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector';
 import { styled } from '@mui/material/styles';
+import api from '../../auth/apiHandler';
 
 
 const QontoConnector  = styled(StepConnector)(({ theme }) => ({
@@ -124,8 +125,102 @@ function CreateDish(){
         'post and waits for verify!'
     ];
 
+    /////////fill dish form
+    //names
+    const [title, setTitle] = React.useState(null);
+    const [description, setDescription] = React.useState(null);
+    const [chefnote, setChefNote] = React.useState(null);
+    //timer
+    const [cookingTime, setCookingTime] = React.useState(null);
+    const [prepTime, setPrepTime] = React.useState(null);
+    const [totalTime, setTotalTime] = React.useState(null);
+    //serving and yield
+    const [difficulty, setDifficulty] = React.useState(null);
+    const [serving, setServing] = React.useState(null);
+    const [yields, setYields] = React.useState(null);
+    
+    //wait a sec, freaking catId and subcaTid is not neccessanry for disk!
+    //guess still need to has accurate catergory sorting?
+
+    const [catId, setCatId] = React.useState("");
+    const [subCatId, setSubCatId] = React.useState("");
+    const [childCatId, setChildCatId] = React.useState("");
+    const [grandCatId, setGrandCatId] = React.useState("");
+
+    ///////////////////////
+    //fetch categories
+    const [cat, setCat] = React.useState([]);
+    const [subcat, setSubCat] = React.useState([]);
+    const [childcat, setChildCat] = React.useState([]);
+    const [grandCat, setGrandCat] = React.useState([]);
+    //
+
+    
+    //pick category_id -> fetch subcategory of category
+    //pick subcategory_id -> fetch child of subcategory
+    //pick childcategory -> fetch childcategory of grandchildcategory
+    function useCascade(url, params, setter, enabled = true) {
+        React.useEffect(() => {
+            let cancelled = false;
+
+            if (!enabled) {
+                setter([]);
+                return;
+            }
+
+            (async () => {
+                try {
+                    const { data } = await api.get(url, { params });
+                    //params is an object
+                    console.log("URL:", url);
+                    console.log("Params:", params);
+                    console.log("Response:", data);
+                    if (!cancelled) {
+                        setter(data.results ?? data);
+                    }
+
+                } catch (err) {
+
+                    if (!cancelled) {
+
+                        console.error(`Error fetching ${url}:`, err);
+                        setter([]);
+                    }
+                }
+            })();
+
+            return () => {
+                cancelled = true;
+            };
+        }, [url, JSON.stringify(params), enabled]);
+    }
+
+
+
+    useCascade("category/", undefined, setCat);
+    useCascade("subcategory/",{ category: catId },setSubCat,!!catId);
+    useCascade("childsubcategory/", { subCategory: subCatId }, setChildCat, !!subCatId);
+    useCascade("grandchildcategory/", { childSubCategory: childCatId }, setGrandCat, !!childCatId);
+
+    // Handlers
+    const onCatChange = (e) => {
+        setCatId(e.target.value);
+        setSubCatId(""); setChildCatId(""); setGrandCatId("");
+    };
+    const onSubCatChange = (e) => {
+    setSubCatId(e.target.value);
+    setChildCatId(""); setGrandCatId("");
+    };
+    const onChildCatChange = (e) => {
+        setChildCatId(e.target.value);
+        setGrandCatId("");
+    };
+
+
+    /////HANDLE Ingredient
+
     const emptyIngredient = () => ({
-        id: crypto.randomUUID(), // stable key for React, not sent to the API
+        id: crypto.randomUUID(), 
         ingredient: "",
         quantity: "",
         unit: "",
@@ -265,42 +360,66 @@ function CreateDish(){
                                     {/* category */}
                                     <Stack>
                                         <Typography variant="h6" gutterBottom>Pick a category:</Typography>
-                                        <select className="bg-white p-4 shadow-sm rounded-md">
-                                            <option>
-                                                Category #1
-                                            </option>
+                                        <select 
+                                        className="bg-white p-4 shadow-sm rounded-md"
+                                        value={catId} onChange={onCatChange}>
+                                            <option value="">Select category</option>
+                                            {cat.map(c => 
+                                                <option key={c.id} value={c.id}>
+                                                    {c.name}
+                                                </option>
+                                            )}
                                         </select>
                                     </Stack>
 
-                                    {/* subcategory */}
-                                    <Stack>
-                                        <Typography variant="h6" gutterBottom>Pick a category:</Typography>
-                                        <select className="bg-white p-4 shadow-sm rounded-md">
-                                            <option>
-                                                Category #1
-                                            </option>
-                                        </select>
-                                    </Stack>
+                                    {subcat.length > 0 && (
+                                        <Stack>
+                                            {/* Subcategory */}
+                                            <Typography variant="h6" gutterBottom>
+                                                Pick a category:
+                                            </Typography>
 
-                                    {/* childsubcategory */}
-                                    <Stack>
-                                        <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
-                                        <select className="bg-white p-4 shadow-sm rounded-md">
-                                            <option>
-                                                Category #1
-                                            </option>
-                                        </select>
-                                    </Stack>
+                                            <select
+                                                className="bg-white p-4 shadow-sm rounded-md"
+                                                value={subCatId}
+                                                onChange={onSubCatChange}
+                                                disabled={!catId}
+                                            >
+                                                <option value="">Select subcategory</option>
+
+                                                {subcat.map((s) => (
+                                                    <option key={s.id} value={s.id}>
+                                                        {s.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </Stack>
+                                    )}
+
+                                    {childcat.length > 0 && (
+                                        <Stack>
+                                            <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
+                                            <select 
+                                            className="bg-white p-4 shadow-sm rounded-md"
+                                            value={childCatId} onChange={onChildCatChange} disabled={!subCatId}>
+                                                <option value="">Select child category</option>
+                                                {childcat.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                            </select>
+                                        </Stack>
+                                    )}
 
                                     {/* grandchildcategory */}
-                                    <Stack>
-                                        <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
-                                        <select className="bg-white p-4 shadow-sm rounded-md">
-                                            <option>
-                                                Category #1
-                                            </option>
-                                        </select>
-                                    </Stack>
+                                    {grandCat.length > 0 && (
+                                        <Stack>
+                                            <Typography variant="h6" gutterBottom><span className="italic">(*If)</span> Pick a category:</Typography>
+                                            <select 
+                                            className="bg-white p-4 shadow-sm rounded-md"
+                                            value={grandCatId} onChange={(e) => setGrandCatId(e.target.value)} disabled={!childCatId}>
+                                                <option value="">Select grandchild category</option>
+                                                {grandCat.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                                            </select>
+                                        </Stack>
+                                    )}
                                 </div>
 
                                 {/* timer */}
