@@ -209,7 +209,8 @@ class Dish(models.Model):
         null=False,
         blank=False
     )
-    
+    #view-count
+    view_count = models.PositiveIntegerField(default=0)
     #for if dish post by user
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
