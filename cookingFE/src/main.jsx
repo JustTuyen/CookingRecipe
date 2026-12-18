@@ -20,6 +20,7 @@ import Register from './views/registerpage.jsx'
 import PostSubCategory from './views/categoriea/postSubCategorypage.jsx'
 //
 import CreateDish from './views/create_dish/createdishpage.jsx'
+import Ingredient from './views/create_dish/indegrientpage.jsx'
 import Instruction from './views/create_dish/instructionpage.jsx'
 import NutrientFact from './views/create_dish/nutrientpage.jsx'
 import DishMedia from './views/create_dish/dishmedia.jsx'
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
   //
   {path:'/profile',element:<Profile/>},
   {path:'/creation',element:<CreateDish/>},
+  {path:'/creation/ingredient',element:<Ingredient/>},
   {path:'/creation/instruction',element:<Instruction/>},
   {path:'/creation/nutrient',element:<NutrientFact/>},
   {path:'/creation/draft',element:<DraftDish/>},
