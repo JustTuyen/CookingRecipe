@@ -9,6 +9,8 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
 import Check from '@mui/icons-material/Check';
 import FollowTheSignsIcon from '@mui/icons-material/FollowTheSigns';
+import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 
 //
 import PropTypes from 'prop-types';
@@ -23,12 +25,6 @@ import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector
 import { styled } from '@mui/material/styles';
 
 //
-const steps_instruction = [
-    'Enter Dish general info and indegrients',
-    'Add Dish instructiona',
-    'Add Nutrient Facts',
-    'post and waits for verify!'
-];
 
 const QontoConnector  = styled(StepConnector)(({ theme }) => ({
   [`&.${stepConnectorClasses.alternativeLabel}`]: {
@@ -113,36 +109,61 @@ QontoStepIcon.propTypes = {
   completed: PropTypes.bool,
 };
 
-
-const emptyStep = () => ({
-  id: crypto.randomUUID(),
-  instruction: "",
-  file: null,
-  duration: "",
-});
 //
 
 function Instruction(){
-    const [steps, setSteps] = React.useState([emptyStep()]);
+    const steps = [
+        'Enter Dish general info and indegrients',
+        'Add Dish Indegrients',
+        'Add Dish instructiona',
+        'Add Nutrient Facts',
+        'post and waits for verify!'
+    ];
 
-    const addStep = () => setSteps((prev) => [...prev, emptyStep()]);
+    const emptyDirection = () => ({
+        id: crypto.randomUUID(),
+        instruction: "",
+        file: null,
+        duration: "",
+    });
 
-    const removeStep = (id) =>
-    setSteps((prev) => prev.filter((s) => s.id !== id));
+    const [directions, setDirection] = React.useState([emptyDirection()]);
 
-    const updateStep = (id, field, value) =>
-    setSteps((prev) =>
+    const addDirection = () => setDirection((prev) => [...prev, emptyDirection()]);
+
+    const removeDirection = (id) =>
+    setDirection((prev) => prev.filter((s) => s.id !== id));
+
+    const updateDirection = (id, field, value) =>
+    setDirection((prev) =>
         prev.map((s) => (s.id === id ? { ...s, [field]: value } : s))
     );
-    
-    const directions = steps
-    .filter((s) => s.instruction.trim())
-    .map((s, i) => ({
-        step: i + 1,
-        instruction: s.instruction,
-        duration: s.duration === "" ? null : Number(s.duration),
-    }));
 
+
+    const [dishId, setDishId] = React.useState("")
+    const AddDirections = async (e) =>{
+        e.preventDefault();
+
+        const formData = new FormData();
+
+        formData.append('dish', dishId);
+
+        directions.forEach((row, index) => {
+            formData.append(
+                `directions[${index}][step_number]`,
+                index + 1
+            );
+            formData.append(`directions[${index}][instruction]`, row.instruction);
+            formData.append(`directions[${index}][duration]`, row.duration);
+            formData.append(`directions[${index}][file]`, row.file);
+        });
+
+        // Testing without API
+        for (const [key, value] of formData.entries()) {
+            console.log(`${key}:`, value);
+        }
+
+    }
 
     return(
         <>
@@ -219,95 +240,130 @@ function Instruction(){
                     </Box>
                     <Divider/>
                 </section>
-                <section className="bg-[#FEF3E2] py-4 shadow-sm rounded-md">
-                    <Box sx={{p:2, pb:4}}>
-                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
-                            <FormatListNumberedIcon fontSize="large" color="warning"/>
-                            <Typography variant="h4" sx={{fontWeight:'bold'}}>
-                                Add Instruction:
-                            </Typography>
-                        </Stack>
-                        <Divider sx={{mb:2}}/>
+                
+                <section className="bg-transparent py-4 rounded-md">
+                    <form onSubmit={AddDirections}>
+                        <Box sx={{p:2, pb:4, bgcolor:'#FEF3E2'}}>
+                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                <FormatListNumberedIcon fontSize="large" color="warning"/>
+                                <Typography variant="h4" sx={{fontWeight:'bold'}}>
+                                    Add Instruction:
+                                </Typography>
+                            </Stack>
+                            <Divider sx={{mb:2}}/>
 
-                        {/* add info box */}
-                        <Stack direction="column" spacing={4}>
-                            {steps.map((s, index) => (
-                                <Stack key={s.id} direction="column" spacing={2}>
-                                    <Stack direction={'row'} spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                                        <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
-                                            Step {index + 1}
-                                        </Typography>
-                                        {steps.length > 1 && (
-                                            <IconButton size="large" color="error" onClick={() => removeStep(s.id)}>
-                                                <CancelIcon />
-                                            </IconButton>
-                                        )}
-                                    </Stack>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
-                                            <Typography variant="h6" gutterBottom>Duration:</Typography>
-                                            <input type="number" placeholder='minus' 
-                                            onChange={(e) => updateStep(s.id, "duration", e.target.value)}
-                                            className='bg-white p-2 rounded-md shadow-sm'/>
+                            {/* add info box */}
+                            <Stack direction="column" spacing={4}>
+                                {directions.map((s, index) => (
+                                    <Stack key={s.id} direction="column" spacing={2}>
+                                        <Stack direction={'row'} spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                                            <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                                                Step {index + 1}
+                                            </Typography>
+                                            {steps.length > 1 && (
+                                                <IconButton size="large" color="error" onClick={() => removeDirection(s.id)}>
+                                                    <CancelIcon />
+                                                </IconButton>
+                                            )}
                                         </Stack>
-                                        <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
-                                            <Typography variant="h6" gutterBottom>Media:</Typography>
-                                            <input type="file" accept="image/png, image/jpeg"
-                                            onChange={(e) => updateStep(s.id, "file", e.target.files[0] ?? null)}
-                                            className='bg-white p-2 rounded-md shadow-sm'/>
-                                        </Stack>
-                                    </div>
-                                    <Stack direction="column" spacing={1}>
-                                        <Typography variant="h6" gutterBottom>Enter instruction:</Typography>
-                                        <textarea
-                                            className="p-4 bg-white shadow-sm rounded-md
-                                            "
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                            <Stack direction={'row'} spacing={1} sx={{alignItems:'center'}}>
+                                                <Typography variant="h6" gutterBottom>Duration:</Typography>
+                                                <input type="number" placeholder='minus' 
+                                                required
+                                                // value={}
+                                                // onChange={(e) => updateDirection(s.id, "duration", e.target.value)}
+                                                value={s.quantity}
+                                                onChange={(e) =>
+                                                    updateDirection(s.id, "duration", e.target.value)
+                                                }
+                                                className='bg-white p-3 rounded-md shadow-sm'/>
+                                            </Stack>
+
+                                            <Stack direction={'column'} spacing={1} sx={{alignItems:'center'}}>
+                                                <Typography variant="h6" gutterBottom>
+                                                    Post's Media (1 image limited):
+                                                </Typography>
+                                                <Stack direction={'row'} spacing={1} 
+                                                sx={{alignItems:'center',
+                                                    bgcolor:'white',
+                                                    p:1,
+                                                    borderRadius:'16px',
+                                                    cursor:'pointer'
+
+                                                }}>
+                                                    <PhotoCameraIcon color='warning' fontSize='large'/>
+                                                    <Divider orientation="vertical" variant="middle" flexItem />
+                                                    <input 
+                                                    value={s.file}
+                                                    onChange={(e) =>
+                                                        updateDirection(s.id, "file", e.target.value)
+                                                    }
+                                                    className=""
+                                                    type="file" accept="image/png, image/jpeg"/>
+                                                </Stack>
+                                            </Stack>
+                                        </div>
+                                        <Stack direction="column" spacing={1}>
+                                            <Typography variant="h6" gutterBottom>Enter instruction:</Typography>
+                                            <textarea
+                                            required
+                                            className="p-4 bg-white shadow-sm rounded-md"
                                             placeholder="Enter instruction for this step"
                                             value={s.instruction}
-                                            onChange={(e) => updateStep(s.id, "instruction", e.target.value)}
-                                        />
+                                            onChange={(e) => updateDirection(s.id, "instruction", e.target.value)}
+                                            />
+                                        </Stack>
+                                        <Divider/>
                                     </Stack>
-                                    <Divider/>
-                                </Stack>
-                            ))}
-                            <Box>
-                                <Button variant="outlined" onClick={addStep}>Add step</Button>
-                            </Box>
-                        </Stack>
-                    </Box>
-                </section>
-                <Box sx={{p:4}}>
-                    <Stack direction={'column'} spacing={3}>
-                        <Box>
-                        <Stepper alternativeLabel activeStep={2} connector={<QontoConnector />}>
-                            {steps_instruction.map((label) => (
-                                <Step key={label}>
-                                <StepLabel slots={{ stepIcon: QontoStepIcon }}>{label}</StepLabel>
-                                </Step>
-                            ))}
-                            </Stepper>
+                                ))}
+                                <Box sx={{display:'flex', justifyContent:'flex-end'}}>
+                                    <Button variant="outlined" 
+                                        size='small'
+                                        color='warning'
+                                        endIcon={<ExpandMoreOutlinedIcon/>}
+                                        onClick={addDirection}>
+                                            Add more Ingredients
+                                        </Button>
+                                    </Box>
+                            </Stack>
                         </Box>
-                        <Stack direction={'row'} spacing={2} 
-                        sx={{ 
-                            alignItems: { xs: 'initial', md: 'center' },
-                            justifyContent: { xs: 'initial', md: 'space-between' },
-                            gap: 2,
-                        }}>
-                            <Button size='large' 
-                            color='error'
-                            sx={{width:{ xs: '30%', md: '40%' }, p:2}}
-                            variant='outlined' endIcon={<CancelIcon/>}>
-                                Never mind
-                            </Button>
-                            <Button
-                            color='warning'
-                            sx={{width:{ xs: '70%', md: '60%' }, p:2}}
-                            variant='contained' endIcon={<FollowTheSignsIcon/>}>
-                                Post Dish
-                            </Button>
-                        </Stack>       
-                    </Stack>
-                </Box>
+                        <Box sx={{py:4, bgcolor:'white'}}>
+                            <Stack direction={'column'} spacing={3}>
+                                <Box>
+                                    <Stepper alternativeLabel activeStep={2} connector={<QontoConnector />}>
+                                        {steps.map((label) => (
+                                            <Step key={label}>
+                                            <StepLabel slots={{ stepIcon: QontoStepIcon }}>{label}</StepLabel>
+                                            </Step>
+                                    ))}
+                                    </Stepper>
+                                </Box>
+                                <Stack direction={'row'} spacing={2} 
+                                sx={{ 
+                                    alignItems: { xs: 'initial', md: 'center' },
+                                    justifyContent: { xs: 'initial', md: 'space-between' },
+                                    gap: 2,
+                                    }}>
+                                    <Button size='large' 
+                                    color='error'
+                                    sx={{width:{ xs: '30%', md: '40%' }, p:2}}
+                                    variant='outlined' endIcon={<CancelIcon/>}>
+                                        Never mind
+                                    </Button>
+                                    <Button
+                                    type='submit'
+                                    color='warning'
+                                    sx={{width:{ xs: '70%', md: '60%' }, p:2}}
+                                    variant='contained' endIcon={<FollowTheSignsIcon/>}>
+                                        Post Dish
+                                    </Button>
+                                </Stack>       
+                            </Stack>
+                        </Box>
+                    </form>
+                </section>
+
             </div>
         </div>
         <Footer/>
