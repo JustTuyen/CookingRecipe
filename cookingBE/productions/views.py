@@ -178,9 +178,6 @@ class NutritionFactViewSet(viewsets.ModelViewSet):
 # Dish
 class DishViewSet(viewsets.ModelViewSet):
     queryset = Dish.objects.all()
-    # .prefetch_related(
-    #     "dish_ingredients",'nutritionFacts'
-    # )
     serializer_class = DetailDishSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -190,6 +187,15 @@ class DishViewSet(viewsets.ModelViewSet):
         instance = self.get_queryset().get(pk = instance.pk)
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return CreateDishSerializers
+        elif self.action == 'retrieve':
+            return DetailDishSerializer
+        
+        return DetailDishSerializer        
+    
 
 #ingredient-dish
 class DishIngredientViewSet(viewsets.ModelViewSet):

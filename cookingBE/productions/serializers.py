@@ -185,6 +185,8 @@ class DirectionSerializer(serializers.ModelSerializer):
             instance.media.alt_text = alt_text
             instance.media.save(update_fields=['alt_text'])
         return instance
+
+
 #
 class NutritionFactSerializer(serializers.ModelSerializer):
     class Meta:
